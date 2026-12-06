@@ -1,0 +1,54 @@
+## Normalized verdict table (L3)
+
+| # | query | kind | verdict | note |
+|---|---|---|---|---|
+| 1 | secretA | secrecy | **true** |  |
+| 2 | secretB | secrecy | **false** |  |
+| 3 | endBparam==>beginBparam | inj-correspondence | **false** | 弱化：非注入式也不成立 |
+| 4 | endBkey==>beginBkey | inj-correspondence | **false** | 弱化：非注入式也不成立 |
+
+## Structured attack trace (L4)
+
+### Message-level steps (in execution order)
+ 1. fresh sskA (sskey) created at {1}
+ 2. SEND on c: `spk(sskA_3)`  [at {3} → model statement: `out(c, spkA)`]
+ 3. fresh skA (skey) created at {5}
+ 4. SEND on c: `pk(skA_2)`  [at {7} → model statement: `out(c, pkA)`]
+ 5. fresh sskB (sskey) created at {9}
+ 6. SEND on c: `spk(sskB_2)`  [at {11} → model statement: `out(c, spkB)`]
+ 7. fresh skB (skey) created at {13}
+ 8. SEND on c: `pk(skB_3)`  [at {15} → model statement: `out(c, pkB)`]
+ 9. fresh skS (sskey) created at {17}
+10. SEND on c: `spk(skS_2)`  [at {19} → model statement: `out(c, pkS)`]
+11. RECV on c: `A`  [at {23} → model statement: `in(c, xA: host)`]
+12. RECV on c: `A`  [at {39} → model statement: `in(c, xB: host)`]
+13. RECV on c: `(a_2,A)`  [at {54} → model statement: `in(c, (h1_1: host,h2_1: host))`]
+14. RECV on c: `(A,B)`  [at {54} → model statement: `in(c, (h1_1: host,h2_1: host))`]
+15. SEND on c: `sign((A,spk(sskA_3)),skS_2), ~M_6 = sign((B,pk(skB_3)),skS_2)`  [at {55} → model statement: `out(c, (sign((h1_1,pk1_1),skS_1),sign((h2_1,pk2_1),skS_1)))`]
+16. RECV on c: `(a_5,B)`  [at {54} → model statement: `in(c, (h1_1: host,h2_1: host))`]
+17. RECV on c: `(a_2,a_7)`  [at {59} → model statement: `in(c, (h: host,pk_1: spkey))`]
+18. SEND on c: `sign((a_2,a_7),skS_2), ~M_8 = sign((A,pk(skA_2)),skS_2)`  [at {55} → model statement: `out(c, (sign((h1_1,pk1_1),skS_1),sign((h2_1,pk2_1),skS_1)))`]
+19. RECV on c: `(a_5,pk(a_9))`  [at {59} → model statement: `in(c, (h: host,pk_1: spkey))`]
+20. SEND on c: `sign((a_5,pk(a_9)),skS_2), ~M_10 = sign((B,pk(skB_3)),skS_2)`  [at {55} → model statement: `out(c, (sign((h1_1,pk1_1),skS_1),sign((h2_1,pk2_1),skS_1)))`]
+21. RECV on c: `sign((A,spk(sskA_3)),skS_2), ~M_9 = sign((a_5,pk(a_9)),skS_2)`  [at {27} → model statement: `in(c, (cert1: bitstring,cert2: bitstring))`]
+22. fresh k (key) created at {31}
+23. SEND on c: `sign((A,spk(sskA_3)),skS_2), ~M_12 = sign((a_5,pk(a_9)),skS_2), ~M_13 = encrypt(sign(k_3,sskA_3),pk(a_9))`  [at {33} → model statement: `out(c, (cert1,cert2,encrypt(sign(k,sskA_2),pk2)))`]
+24. RECV on c: `sign((A,spk(sskA_3)),skS_2), ~M_8 = sign((A,pk(skA_2)),skS_2), encrypt(decrypt(~M_13,a_9),~M_1) = encrypt(sign(k_3,sskA_3),pk(skA_2))`  [at {43} → model statement: `in(c, (cert1_1: bitstring,cert2_1: bitstring,km: bitstring))`]
+25. SEND on c: `sencrypt(secretB,k_3)`  [at {51} → model statement: `out(c, sencrypt(secretB,k_1))`]
+26. **ATTACKER OBTAINS the secret `secretB`**
+
+### Derivation summary
+- derivation length: 34 steps
+- functions used: 1-proj-2-tuple, 2-proj-2-tuple, 2-tuple, 3-proj-3-tuple, 3-tuple, decrypt, encrypt, getmess, pk, sdecrypt
+- goal reached at step(s): [34]
+
+## Document-derived structural scaffold (L4)
+
+Mechanically extracted from the document's message-flow section.
+
+- step 1 | A → S: (A, B). | checks: (no check annotated)
+  detail: A asks the server for the certificates of herself and of her intended peer B.
+- step 2 | S → A: (certA, certB). | checks: A verifies both server signatures, that certA binds her own identity to her own signature-verification key, and that certB binds the identity of her intended peer.
+  detail: certA is a certificate, signed by S, binding A to A's public signature-verification key; certB is a certificate, signed by S, binding B to B's public encryption key.
+- step 3 | A → B: (certA, certB, {signature by A over K} encrypted with B's public encryption key). | checks: K is freshly generated; B verifies both server signatures, checks that certA certifies the claimed initiator's signature-verification key and that certB certifies his own encryption key, decrypts the third component with his private key, and verifies A's signature, recovering K.
+  detail: A generates a fresh session key K, signs *the key alone* with her signature key, encrypts the signature under B's certified public encryption key, and sends both certificates together with the encrypt

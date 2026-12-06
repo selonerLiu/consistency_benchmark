@@ -1,0 +1,154 @@
+# Behavior checklist — Needham-Schroeder Public-Key protocol (original variant)
+# Benchmark artifact. Hidden from the Generator; used by L3 adjudication and the
+# structural-coverage metric. Every entry carries a provenance pointer.
+
+protocol:
+  id: NeedhamSchroederPK
+  name: Needham-Schroeder public-key protocol
+  variant: original (1978), with key-distribution server
+  reference_model: NeedhamSchroederPK.pv   # ProVerif 2.05 distribution, examples/pitype/secr-auth/
+  provenance: "document.md §1"
+
+roles:
+  - id: initiator
+    principals: [A]
+    notes: may be played by any honest host; unbounded concurrent sessions
+    provenance: "document.md §2"
+  - id: responder
+    principals: [B]
+    notes: same as initiator
+    provenance: "document.md §2"
+  - id: key_server
+    principals: [S]
+    notes: trusted; signs identity-to-public-key certificates
+    provenance: "document.md §2"
+
+channel_assumptions:
+  - id: ch1
+    statement: all traffic on a public Dolev-Yao channel
+    provenance: "document.md §3"
+  - id: ch2
+    statement: honest participants' and server's long-term private keys are unknown to the attacker
+    provenance: "document.md §3"
+  - id: ch3
+    statement: attacker may register its own public keys with the server
+    provenance: "document.md §3"
+
+message_sequence:
+  - step: 1
+    from: initiator
+    to: key_server
+    content: plaintext pair (A, B)
+    provenance: "document.md §4 msg 1"
+  - step: 2
+    from: key_server
+    to: initiator
+    content: signed certificate (pkB, B)
+    checks: [cp_signature_A, cp_identity_B]
+    provenance: "document.md §4 msg 2"
+  - step: 3
+    from: initiator
+    to: responder
+    content: public-key encryption of (Na, A) under pkB
+    checks: [cp_fresh_Na]
+    provenance: "document.md §4 msg 3"
+  - step: 4
+    from: responder
+    to: key_server
+    content: plaintext pair (B, A)
+    provenance: "document.md §4 msg 4"
+  - step: 5
+    from: key_server
+    to: responder
+    content: signed certificate (pkA, A)
+    checks: [cp_signature_B, cp_identity_A]
+    provenance: "document.md §4 msg 5"
+  - step: 6
+    from: responder
+    to: initiator
+    content: public-key encryption of (Na, Nb) under pkA
+    checks: [cp_fresh_Nb, cp_match_Na]
+    provenance: "document.md §4 msg 6"
+  - step: 7
+    from: initiator
+    to: responder
+    content: public-key encryption of Nb under pkB
+    checks: [cp_match_Nb]
+    provenance: "document.md §4 msg 7"
+
+crypto_checkpoints:
+  - id: cp_signature_A
+    kind: signature_verification
+    actor: initiator
+    statement: A verifies S's signature on the certificate for B
+    provenance: "document.md §4 msg 2 (check); Clark-Jacob §NSPK"
+  - id: cp_identity_B
+    kind: identity_binding
+    actor: initiator
+    statement: A checks the identity inside the certificate equals B
+    provenance: "document.md §4 msg 2 (check)"
+  - id: cp_fresh_Na
+    kind: freshness
+    actor: initiator
+    statement: Na is freshly generated per session
+    provenance: "document.md §4 msg 3 (check)"
+  - id: cp_signature_B
+    kind: signature_verification
+    actor: responder
+    statement: B verifies S's signature on the certificate for A
+    provenance: "document.md §4 msg 5 (check)"
+  - id: cp_identity_A
+    kind: identity_binding
+    actor: responder
+    statement: B checks the identity inside the certificate equals A
+    provenance: "document.md §4 msg 5 (check)"
+  - id: cp_fresh_Nb
+    kind: freshness
+    actor: responder
+    statement: Nb is freshly generated per session
+    provenance: "document.md §4 msg 6 (check)"
+  - id: cp_match_Na
+    kind: nonce_match
+    actor: initiator
+    statement: A verifies the first component of message 6 equals her own Na
+    provenance: "document.md §4 msg 6 (check)"
+  - id: cp_match_Nb
+    kind: nonce_match
+    actor: responder
+    statement: B verifies the value returned in message 7 equals his own Nb
+    provenance: "document.md §4 msg 7 (check)"
+
+claimed_properties:
+  - id: P1
+    kind: secrecy
+    statement: Na and Nb secret from the attacker in runs between honest A and B (A's view)
+    expected_verdict: true
+    maps_to_queries: [attacker(secretANa), attacker(secretANb)]
+    provenance: "document.md §5 P1"
+  - id: P2
+    kind: secrecy
+    statement: Na and Nb secret from the attacker when B runs with an apparent honest A (B's view)
+    expected_verdict: false
+    maps_to_queries: [attacker(secretBNa), attacker(secretBNb)]
+    provenance: "document.md §5 P2, §6 (Lowe 1995)"
+  - id: P3
+    kind: injective_agreement
+    statement: A-side injective agreement on parameters and full run
+    expected_verdict: true
+    maps_to_queries: [inj-event(endAparam) ==> inj-event(beginAparam),
+                      inj-event(endAfull) ==> inj-event(beginAfull)]
+    provenance: "document.md §5 P3"
+  - id: P4
+    kind: injective_agreement
+    statement: B-side injective agreement on parameters and full run
+    expected_verdict: false
+    maps_to_queries: [inj-event(endBparam) ==> inj-event(beginBparam),
+                      inj-event(endBfull) ==> inj-event(beginBfull)]
+    provenance: "document.md §5 P4, §6 (Lowe 1995)"
+
+known_attacks:
+  - id: lowe1995
+    summary: person-in-the-middle; attacker uses B's message 6 from a run with the attacker to impersonate B toward A
+    violates: [P2, P4]
+    required_in_model: true   # attack regression: a faithful model MUST reproduce this attack
+    provenance: "Lowe (1995); document.md §6"

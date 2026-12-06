@@ -1,0 +1,4 @@
+## Tool feedback (L1: exit code only)
+
+ProVerif exit code: 0
+(0 = the verifier ran to completion; it does NOT tell you whether any property was disproved.)

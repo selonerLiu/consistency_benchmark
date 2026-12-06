@@ -1,0 +1,24 @@
+{
+  "protocol_id": "NeedhamSchroederSK",
+  "reference_model": "NeedhamSchroederSK.pv",
+  "model_sha256": "cf1f6daeb5a04d8bb2e724d88364880aaaa0d9a8a0ff814d9045d67ad1d11af0",
+  "proverif_version": "Proverif 2.05. Cryptographic protocol verifier, by Bruno Blanchet, Vincent Cheval, and Marc Sylvestre",
+  "proverif_exit_code": 0,
+  "results": [
+    "not attacker(secretA[!1 = v]) is true.",
+    "not attacker(secretB[!1 = v]) is true.",
+    "inj-event(endAparam(x,y)) ==> inj-event(beginAparam(x,y)) is true.",
+    "inj-event(endAkey(x,y,z)) ==> inj-event(beginAkey(x,y,z)) is true.",
+    "inj-event(endBparam(x,y)) ==> inj-event(beginBparam(x,y)) is true.",
+    "inj-event(endBkey(x,y,z)) ==> inj-event(beginBkey(x,y,z)) is true."
+  ],
+  "embedded_expectpv": [
+    "not attacker(secretA[!1 = v]) is true.",
+    "not attacker(secretB[!1 = v]) is true.",
+    "inj-event(endAparam(x,y)) ==> inj-event(beginAparam(x,y)) is true.",
+    "inj-event(endAkey(x,y,z)) ==> inj-event(beginAkey(x,y,z)) is true.",
+    "inj-event(endBparam(x,y)) ==> inj-event(beginBparam(x,y)) is true.",
+    "inj-event(endBkey(x,y,z)) ==> inj-event(beginBkey(x,y,z)) is true."
+  ],
+  "matches_expectpv": true
+}

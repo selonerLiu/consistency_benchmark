@@ -1,0 +1,31 @@
+## Normalized verdict table (L3)
+
+| # | query | kind | verdict | note |
+|---|---|---|---|---|
+| 1 | secretANa | secrecy | **true** |  |
+| 2 | secretANb | secrecy | **true** |  |
+| 3 | secretBNa | secrecy | **false** |  |
+| 4 | secretBNb | secrecy | **false** |  |
+| 5 | endBparam==>beginBparam | inj-correspondence | **false** | 弱化：非注入式也不成立 |
+| 6 | endBfull==>beginBfull | inj-correspondence | **false** | 弱化：非注入式也不成立 |
+| 7 | endAparam==>beginAparam | inj-correspondence | **true** |  |
+| 8 | endAfull==>beginAfull | inj-correspondence | **true** |  |
+
+
+## Document-derived structural scaffold (L4)
+
+Mechanically extracted from the document's message-flow section.
+
+- step 1 | A → S: (A, B). | checks: (no check annotated)
+  detail: A asks the server for B's public-key certificate.
+- step 2 | S → A: {pkB, B} signed by S. | checks: A verifies the server's signature and that the identity inside equals B before proceeding.
+  detail: The server replies with a signed certificate binding B to its public key.
+- step 3 | A → B: {Na, A} encrypted with pkB. | checks: Na is freshly generated for this session.
+  detail: A generates a fresh random nonce Na and sends it, together with her identity, encrypted under B's public key.
+- step 4 | B → S: (B, A). | checks: (no check annotated)
+  detail: B asks the server for A's public-key certificate.
+- step 5 | S → B: {pkA, A} signed by S. | checks: B verifies the server's signature and that the identity inside equals A.
+- step 6 | B → A: {Na, Nb, B} encrypted with pkA. | checks: Nb is freshly generated; A, on receipt, verifies that the first component equals the Na she sent in step 3 and that the third component equals the identity of the party she believes she is talking to.
+  detail: B decrypts message 3 with his private key, recovers Na and the sender identity, generates a fresh random nonce Nb, and replies with the triple (Na, Nb, B) — including his own identity — encrypted unde
+- step 7 | A → B: {Nb} encrypted with pkB. | checks: B verifies that the returned value equals the Nb he generated in step 6 before accepting the session.
+  detail: A returns Nb encrypted under B's public key.

@@ -1,0 +1,5 @@
+## Normalized verdict table (L3)
+
+| # | query | kind | verdict | note |
+|---|---|---|---|---|
+| 1 | secretC | secrecy | **true** |  |

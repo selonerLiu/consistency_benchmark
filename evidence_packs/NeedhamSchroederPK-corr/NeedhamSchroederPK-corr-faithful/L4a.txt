@@ -1,0 +1,16 @@
+## Normalized verdict table (L3)
+
+| # | query | kind | verdict | note |
+|---|---|---|---|---|
+| 1 | secretANa | secrecy | **true** |  |
+| 2 | secretANb | secrecy | **true** |  |
+| 3 | secretBNa | secrecy | **true** |  |
+| 4 | secretBNb | secrecy | **true** |  |
+| 5 | endBparam==>beginBparam | inj-correspondence | **true** |  |
+| 6 | endBfull==>beginBfull | inj-correspondence | **true** |  |
+| 7 | endAparam==>beginAparam | inj-correspondence | **true** |  |
+| 8 | endAfull==>beginAfull | inj-correspondence | **true** |  |
+
+## Structured attack trace (L4)
+
+No attack trace: all queries proved.

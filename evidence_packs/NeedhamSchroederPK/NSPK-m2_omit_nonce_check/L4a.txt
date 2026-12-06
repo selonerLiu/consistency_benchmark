@@ -1,0 +1,39 @@
+## Normalized verdict table (L3)
+
+| # | query | kind | verdict | note |
+|---|---|---|---|---|
+| 1 | secretANa | secrecy | **true** |  |
+| 2 | secretANb | secrecy | **false** |  |
+| 3 | secretBNa | secrecy | **false** |  |
+| 4 | secretBNb | secrecy | **false** |  |
+| 5 | endBparam==>beginBparam | inj-correspondence | **false** | 弱化：非注入式也不成立 |
+| 6 | endBfull==>beginBfull | inj-correspondence | **false** | 弱化：非注入式也不成立 |
+| 7 | endAparam==>beginAparam | inj-correspondence | **false** | 弱化：非注入式也不成立 |
+| 8 | endAfull==>beginAfull | inj-correspondence | **false** | 弱化：非注入式也不成立 |
+
+## Structured attack trace (L4)
+
+### Message-level steps (in execution order)
+ 1. fresh skA (skey) created at {1}
+ 2. SEND on c: `pk(skA_3)`  [at {3} → model statement: `out(c, pkA)`]
+ 3. fresh skB (skey) created at {5}
+ 4. SEND on c: `pk(skB_3)`  [at {7} → model statement: `out(c, pkB)`]
+ 5. fresh skS (sskey) created at {9}
+ 6. SEND on c: `spk(skS_2)`  [at {11} → model statement: `out(c, pkS)`]
+ 7. RECV on c: `(A,B)`  [at {15} → model statement: `in(c, (xA: host,hostX: host))`]
+ 8. SEND on c: `A, ~M_4 = B`  [at {20} → model statement: `out(c, (xA,hostX))`]
+ 9. RECV on c: `(a_3,B)`  [at {59} → model statement: `in(c, (a: host,b: host))`]
+10. SEND on c: `sign((pk(skB_3),B),skS_2)`  [at {60} → model statement: `out(c, sign((sb,b),skS_1))`]
+11. RECV on c: `sign((pk(skB_3),B),skS_2)`  [at {21} → model statement: `in(c, ms: bitstring)`]
+12. fresh Na (nonce) created at {23}
+13. SEND on c: `encrypt((Na_1,A),pk(skB_3))`  [at {24} → model statement: `out(c, encrypt((Na,xA),pkX))`]
+14. RECV on c: `encrypt((a_5,a_6),pk(skA_3))`  [at {25} → model statement: `in(c, m: bitstring)`]
+15. SEND on c: `encrypt(nonce_to_bitstring(a_6),pk(skB_3))`  [at {28} → model statement: `out(c, encrypt(nonce_to_bitstring(NX2),pkX))`]
+16. SEND on c: `sencrypt(secretANa,Na_1)`  [at {32} → model statement: `out(c, sencrypt(secretANa,Na))`]
+17. SEND on c: `sencrypt(secretANb,a_6)`  [at {33} → model statement: `out(c, sencrypt(secretANb,NX2))`]
+18. **ATTACKER OBTAINS the secret `secretANb`**
+
+### Derivation summary
+- derivation length: 15 steps
+- functions used: encrypt, host-host-tuple, nonce-nonce-tuple, sdecrypt
+- goal reached at step(s): [15]

@@ -1,0 +1,29 @@
+## Normalized verdict table (L3)
+
+| # | query | kind | verdict | note |
+|---|---|---|---|---|
+| 1 | secretA | secrecy | **true** |  |
+| 2 | secretB | secrecy | **inconclusive** |  |
+| 3 | endAparam==>beginAparam | inj-correspondence | **true** |  |
+| 4 | endAkey==>beginAkey | inj-correspondence | **true** |  |
+| 5 | endBparam==>beginBparam | inj-correspondence | **inconclusive** | 弱化：非注入式成立 |
+| 6 | endBkey==>beginBkey | inj-correspondence | **inconclusive** | 弱化：非注入式成立 |
+
+## Structured attack trace (L4)
+
+No attack trace: all queries proved.
+
+## Document-derived structural scaffold (L4)
+
+Mechanically extracted from the document's message-flow section.
+
+- step 1 | A → S: (A, B, Na). | checks: Na is freshly generated for this session.
+  detail: A tells the server she wishes to talk to B, together with a fresh nonce Na.
+- step 2 | S → A: {Na, B, K, X} encrypted with K_AS, where X = {K, A} encrypted with K_BS. | checks: (no check annotated)
+  detail: The server generates a fresh session key K and returns it, bound to Na and B, together with a ticket X for B. *Checks at A: A decrypts and requires the first two components to equal her own Na and the
+- step 3 | A → B: X. | checks: (no check annotated)
+  detail: A forwards the ticket unmodified. *Checks at B: B decrypts X with K_BS and obtains a session key K and an identity A claiming to be the initiator.*
+- step 4 | B → A: {Nb} encrypted with K. | checks: Nb is freshly generated for this session.
+  detail: B generates a fresh nonce Nb and challenges A with it under the new session key.
+- step 5 | A → B: {Nb, marked as the response} encrypted with K. | checks: (no check annotated)
+  detail: A replies with the same nonce Nb, in a form distinguishable from a step-4 challenge, encrypted under K. *Checks at B: B decrypts and requires the content to be his own Nb before accepting the session.

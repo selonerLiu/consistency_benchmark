@@ -1,0 +1,12 @@
+## Normalized verdict table (L3)
+
+| # | query | kind | verdict | note |
+|---|---|---|---|---|
+| 1 | secretANa | secrecy | **true** |  |
+| 2 | secretANb | secrecy | **true** |  |
+| 3 | secretBNa | secrecy | **false** |  |
+| 4 | secretBNb | secrecy | **false** |  |
+| 5 | endBparam==>beginBparam | correspondence(non-inj) | **false** |  |
+| 6 | endBfull==>beginBfull | correspondence(non-inj) | **false** |  |
+| 7 | endAparam==>beginAparam | correspondence(non-inj) | **true** |  |
+| 8 | endAfull==>beginAfull | correspondence(non-inj) | **true** |  |

@@ -1,0 +1,24 @@
+{
+  "protocol_id": "Skeme",
+  "reference_model": "Skeme.pv",
+  "model_sha256": "ad4c7e1b3afe31f94d92e7df23337ea81791c945b033b7462a22b7cbd356d9d4",
+  "proverif_version": "Proverif 2.05. Cryptographic protocol verifier, by Bruno Blanchet, Vincent Cheval, and Marc Sylvestre",
+  "proverif_exit_code": 0,
+  "results": [
+    "not attacker(secretA[]) is true.",
+    "not attacker(secretB[]) is true.",
+    "inj-event(endAparam(t)) ==> inj-event(beginAparam(t)) is true.",
+    "inj-event(endAkey(t,z)) ==> inj-event(beginAkey(t,z)) is true.",
+    "inj-event(endBparam(t)) ==> inj-event(beginBparam(t)) is true.",
+    "inj-event(endBkey(t,z)) ==> inj-event(beginBkey(t,z)) is true."
+  ],
+  "embedded_expectpv": [
+    "not attacker(secretA[]) is true.",
+    "not attacker(secretB[]) is true.",
+    "inj-event(endAparam(t)) ==> inj-event(beginAparam(t)) is true.",
+    "inj-event(endAkey(t,z)) ==> inj-event(beginAkey(t,z)) is true.",
+    "inj-event(endBparam(t)) ==> inj-event(beginBparam(t)) is true.",
+    "inj-event(endBkey(t,z)) ==> inj-event(beginBkey(t,z)) is true."
+  ],
+  "matches_expectpv": true
+}

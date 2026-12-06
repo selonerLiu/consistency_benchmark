@@ -1,0 +1,26 @@
+{
+  "protocol_id": "Yahalom",
+  "reference_model": "Yahalom.pv",
+  "model_sha256": "a4f7094dc54b0993c2290db0059d384fce3e6e1253572087e932c7de45f82951",
+  "proverif_version": "Proverif 2.05. Cryptographic protocol verifier, by Bruno Blanchet, Vincent Cheval, and Marc Sylvestre",
+  "proverif_exit_code": 0,
+  "results": [
+    "not attacker(secretA[]) is true.",
+    "not attacker(secretB[]) is true.",
+    "inj-event(endAparam(x,y)) ==> inj-event(beginAparam(x,y)) is true.",
+    "inj-event(endAkey(x,y,z)) ==> inj-event(beginAkey(x,y,z)) is false.",
+    "(even event(endAkey(x,y,z)) ==> event(beginAkey(x,y,z)) is false.)",
+    "inj-event(endBparam(x,y)) ==> inj-event(beginBparam(x,y)) is true.",
+    "inj-event(endBkey(x,y,z)) ==> inj-event(beginBkey(x,y,z)) is true."
+  ],
+  "embedded_expectpv": [
+    "not attacker(secretA[]) is true.",
+    "not attacker(secretB[]) is true.",
+    "inj-event(endAparam(x,y)) ==> inj-event(beginAparam(x,y)) is true.",
+    "inj-event(endAkey(x,y,z)) ==> inj-event(beginAkey(x,y,z)) is false.",
+    "(even event(endAkey(x,y,z)) ==> event(beginAkey(x,y,z)) is false.)",
+    "inj-event(endBparam(x,y)) ==> inj-event(beginBparam(x,y)) is true.",
+    "inj-event(endBkey(x,y,z)) ==> inj-event(beginBkey(x,y,z)) is true."
+  ],
+  "matches_expectpv": true
+}

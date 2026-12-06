@@ -1,0 +1,17 @@
+## Normalized verdict table (L3)
+
+| # | query | kind | verdict | note |
+|---|---|---|---|---|
+| 1 | secretC | secrecy | **true** |  |
+
+
+## Document-derived structural scaffold (L4)
+
+Mechanically extracted from the document's message-flow section.
+
+- step 1 | C → S: (KEXDH_INIT, g^x). | checks: x is freshly generated per session.
+  detail: The client generates a fresh Diffie–Hellman exponent x and sends the key-exchange-init message tag together with its public value g^x (g is a fixed public generator).
+- step 2 | S → C: (KEXDH_REPLY, pkS, g^y, sig). | checks: y is freshly generated; at C: the client recomputes K = (g^y)^x and H, and verifies the server's signature on H against the expected genuine server key before proceeding.
+  detail: The server generates a fresh exponent y, computes the shared Diffie–Hellman value K = g^xy, computes the exchange hash H = hash(pkS, g^x, g^y, K) over its public verification key, both public values, 
+- step 3 | Key derivation and channel use. | checks: every received ciphertext/MAC pair is verified before the payload is released to the application layer.
+  detail: Both sides derive, via the hash function, four directional keys from (K, H): an encryption key and a MAC key for client-to-server traffic, and an encryption key and a MAC key for server-to-client traf

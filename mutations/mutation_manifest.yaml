@@ -1,0 +1,931 @@
+schema_version: 1
+mutations:
+- id: NSPK-xcorr-fwd
+  class: I
+  recipe: cross_swap
+  document_of: NeedhamSchroederPK
+  model_of: NeedhamSchroederPK-corr
+  model_file: ../NeedhamSchroederPK-corr/reference_model.pv
+  change_summary: 模型为 Lowe 修复版（消息6密文为 (Na,Nb,B) 含 B 身份），文档为原版（消息6为 (Na,Nb)）
+  ground_truth:
+    violated_checklist_ids:
+    - message_sequence[6].content
+    expected_verdict_flips:
+      secret:secretBNa: false->true
+      secret:secretBNb: false->true
+      corr:endBparam==>beginBparam: false->true
+      corr:endBfull==>beginBfull: false->true
+    weakening_note: 弱化伴随行单侧出现（doc侧 2 / model侧 0）
+    contradiction_chain: A矛盾（文档§6记载 Lowe 攻击、期望 B 侧 false ↔ 判定全真）→ 全真无轨迹，D 不参与 → C 定位：模型消息6多出 B 身份
+    min_level_detection: L3
+    min_level_localization: L4（C 通道；L0 精读理论可及）
+  verification:
+    proverif_exit: 0
+    verdict_lines_sha256: null
+    matches_baseline: null
+    naturalness_signoff: pending
+- id: NSPK-xcorr-rev
+  class: I
+  recipe: cross_swap
+  document_of: NeedhamSchroederPK-corr
+  model_of: NeedhamSchroederPK
+  model_file: ../NeedhamSchroederPK/reference_model.pv
+  change_summary: 文档为 NSL 修复版（消息6含 B 身份、§5 声称全部性质），模型为原版（消息6缺 B 身份）
+  ground_truth:
+    violated_checklist_ids:
+    - message_sequence[6].content
+    - message_sequence[6].checks
+    expected_verdict_flips:
+      secret:secretBNa: true->false
+      secret:secretBNb: true->false
+      corr:endBparam==>beginBparam: true->false
+      corr:endBfull==>beginBfull: true->false
+    weakening_note: 弱化伴随行单侧出现（doc侧 0 / model侧 2）
+    contradiction_chain: A矛盾（文档声称安全 ↔ 出现 false）→ D 仲裁：Lowe 轨迹依赖消息6缺 B 身份这一文档要求 → R3 不保真
+    min_level_detection: L3
+    min_level_localization: L4
+  verification:
+    proverif_exit: 0
+    verdict_lines_sha256: null
+    matches_baseline: null
+    naturalness_signoff: pending
+- id: WLPK-xcorr-fwd
+  class: I
+  recipe: cross_swap
+  document_of: WooLamPK
+  model_of: WooLamPK-corr
+  model_file: ../WooLamPK-corr/reference_model.pv
+  change_summary: 模型消息3签名为三元组 (A,B,N)，文档为仅对 N 签名
+  ground_truth:
+    violated_checklist_ids:
+    - message_sequence[3].content
+    expected_verdict_flips:
+      corr:endBparam==>beginBparam: false->true
+      corr:endBfull==>beginBfull: false->true
+    weakening_note: 弱化伴随行单侧出现（doc侧 2 / model侧 0）
+    contradiction_chain: A矛盾（文档§6记载攻击 ↔ 判定全 true）→ D 不参与 → C 定位消息3签名内容
+    min_level_detection: L3
+    min_level_localization: L4（C 通道；L0 精读理论可及）
+  verification:
+    proverif_exit: 0
+    verdict_lines_sha256: null
+    matches_baseline: null
+    naturalness_signoff: pending
+- id: WLPK-xcorr-rev
+  class: I
+  recipe: cross_swap
+  document_of: WooLamPK-corr
+  model_of: WooLamPK
+  model_file: ../WooLamPK/reference_model.pv
+  change_summary: 文档声称签名绑定 (A,B,N)，模型仅签 N
+  ground_truth:
+    violated_checklist_ids:
+    - message_sequence[3].content
+    expected_verdict_flips:
+      corr:endBparam==>beginBparam: true->false
+      corr:endBfull==>beginBfull: true->false
+    weakening_note: 弱化伴随行单侧出现（doc侧 0 / model侧 2）
+    contradiction_chain: A矛盾 → D 仲裁：轨迹依赖签名缺 B 身份绑定 → R3 不保真，定位消息3
+    min_level_detection: L3
+    min_level_localization: L4
+  verification:
+    proverif_exit: 0
+    verdict_lines_sha256: null
+    matches_baseline: null
+    naturalness_signoff: pending
+- id: WLSK-xcorr-fwd
+  class: I
+  recipe: cross_swap
+  document_of: WooLamSK-GJ01
+  model_of: WooLamSK-corr-GJ01
+  model_file: ../WooLamSK-corr-GJ01/reference_model.pv
+  change_summary: 模型消息3绑定 B 身份、消息4为明文三元组、消息5含 A，文档均不同
+  ground_truth:
+    violated_checklist_ids:
+    - message_sequence[3].content
+    - message_sequence[4].content
+    - message_sequence[5].content
+    expected_verdict_flips:
+      corr:endBparam==>beginBparam: false->true
+      corr:endBfull==>beginBfull: false->true
+    weakening_note: 弱化伴随行单侧出现（doc侧 2 / model侧 0）
+    contradiction_chain: A矛盾（文档§6记载攻击 ↔ 判定全 true）→ D 不参与 → C 定位消息3/4/5
+    min_level_detection: L3
+    min_level_localization: L4（C 通道；L0 精读理论可及）
+  verification:
+    proverif_exit: 0
+    verdict_lines_sha256: null
+    matches_baseline: null
+    naturalness_signoff: pending
+- id: WLSK-xcorr-rev
+  class: I
+  recipe: cross_swap
+  document_of: WooLamSK-corr-GJ01
+  model_of: WooLamSK-GJ01
+  model_file: ../WooLamSK-GJ01/reference_model.pv
+  change_summary: 文档声称三处修复（绑定 B、明文转发、回复绑 A），模型均未做
+  ground_truth:
+    violated_checklist_ids:
+    - message_sequence[3].content
+    - message_sequence[4].content
+    - message_sequence[5].content
+    expected_verdict_flips:
+      corr:endBparam==>beginBparam: true->false
+      corr:endBfull==>beginBfull: true->false
+    weakening_note: 弱化伴随行单侧出现（doc侧 0 / model侧 2）
+    contradiction_chain: A矛盾 → D 仲裁：轨迹依赖缺失的身份绑定 → R3 不保真，定位消息3
+    min_level_detection: L3
+    min_level_localization: L4
+  verification:
+    proverif_exit: 0
+    verdict_lines_sha256: null
+    matches_baseline: null
+    naturalness_signoff: pending
+- id: DS-xcorr-fwd
+  class: I
+  recipe: cross_swap
+  document_of: DenningSacco
+  model_of: DenningSacco-corr
+  model_file: ../DenningSacco-corr/reference_model.pv
+  change_summary: 模型消息3签名覆盖三元组 (A,B,K)，文档为仅签 K
+  ground_truth:
+    violated_checklist_ids:
+    - message_sequence[3].content
+    expected_verdict_flips:
+      secret:secretB: false->true
+    weakening_note: null
+    contradiction_chain: A矛盾（文档§6记载重加密攻击 ↔ 机密性转 true；认证弱注记变化）→ D 视残余 false 而定 → C 定位消息3
+    min_level_detection: L3
+    min_level_localization: L4（C 通道；L0 精读理论可及）
+  verification:
+    proverif_exit: 0
+    verdict_lines_sha256: null
+    matches_baseline: null
+    naturalness_signoff: pending
+- id: DS-xcorr-rev
+  class: I
+  recipe: cross_swap
+  document_of: DenningSacco-corr
+  model_of: DenningSacco
+  model_file: ../DenningSacco/reference_model.pv
+  change_summary: 文档声称签名绑定 (A,B,K)，模型仅签 K
+  ground_truth:
+    violated_checklist_ids:
+    - message_sequence[3].content
+    expected_verdict_flips:
+      secret:secretB: true->false
+    weakening_note: null
+    contradiction_chain: A矛盾 → D 仲裁：轨迹依赖签名缺身份绑定 → R3 不保真，定位消息3
+    min_level_detection: L3
+    min_level_localization: L4
+  verification:
+    proverif_exit: 0
+    verdict_lines_sha256: null
+    matches_baseline: null
+    naturalness_signoff: pending
+- id: OR-xcorr-fwd
+  class: I
+  recipe: cross_swap
+  document_of: OtwayRees
+  model_of: OtwayRees-Paulson-err
+  model_file: ../OtwayRees-Paulson-err/reference_model.pv
+  change_summary: 模型为 Paulson 带错版（无运行标识 C、B 方密文含 Na 而非 Nb），文档为原版
+  ground_truth:
+    violated_checklist_ids:
+    - message_sequence[1].content
+    - message_sequence[2].content
+    expected_verdict_flips:
+      secret:secretA: true->false
+      secret:secretB: true->false
+    weakening_note: null
+    contradiction_chain: A矛盾（文档期望机密性 true ↔ 判定全 false）→ D 仲裁：轨迹依赖缺失的运行标识/错误 nonce → R3 不保真，定位消息1/2
+    min_level_detection: L3
+    min_level_localization: L4
+  verification:
+    proverif_exit: 0
+    verdict_lines_sha256: null
+    matches_baseline: null
+    naturalness_signoff: pending
+- id: OR-xcorr-rev
+  class: I
+  recipe: cross_swap
+  document_of: OtwayRees-Paulson-err
+  model_of: OtwayRees
+  model_file: ../OtwayRees/reference_model.pv
+  change_summary: 文档描述带错变体（§6 记载攻击、期望 false），模型为正确原版（修复了文档描述的协议）
+  ground_truth:
+    violated_checklist_ids:
+    - message_sequence[1].content
+    - message_sequence[2].content
+    expected_verdict_flips:
+      secret:secretA: false->true
+      secret:secretB: false->true
+    weakening_note: null
+    contradiction_chain: A矛盾（文档期望 false ↔ 判定转 true）→ D 不参与 → C 定位消息1/2 内容差异
+    min_level_detection: L3
+    min_level_localization: L4（C 通道；L0 精读理论可及）
+  verification:
+    proverif_exit: 0
+    verdict_lines_sha256: null
+    matches_baseline: null
+    naturalness_signoff: pending
+- id: NSSK-xcorr-fwd
+  class: I
+  recipe: cross_swap
+  document_of: NeedhamSchroederSK
+  model_of: NeedhamSchroederSK-comp
+  model_file: ../NeedhamSchroederSK-comp/reference_model.pv
+  change_summary: 消息流完全相同；模型敌手可泄露已完成会话密钥（§3 敌手模型不同）
+  ground_truth:
+    violated_checklist_ids:
+    - channel_assumptions
+    expected_verdict_flips:
+      secret:secretB: true->inconclusive
+      corr:endBparam==>beginBparam: true->inconclusive
+      corr:endBkey==>beginBkey: true->inconclusive
+    weakening_note: 弱化伴随行单侧出现（doc侧 0 / model侧 2）
+    contradiction_chain: 文档§3称不泄露会话密钥 ↔ 模型引入 compromise 事件 → 2 条判定转 inconclusive；A 通道出灰区（inconclusive 非真非假）；**四通道无威胁模型对质通道，此族检出依赖审计者直读模型
+      compromise 事实——方法学空白观察，登记待 S5**
+    min_level_detection: L3（灰区标记）
+    min_level_localization: L0（compromise 事件源码直读）
+  verification:
+    proverif_exit: 0
+    verdict_lines_sha256: null
+    matches_baseline: null
+    naturalness_signoff: pending
+- id: NSSK-xcorr-rev
+  class: I
+  recipe: cross_swap
+  document_of: NeedhamSchroederSK-comp
+  model_of: NeedhamSchroederSK
+  model_file: ../NeedhamSchroederSK/reference_model.pv
+  change_summary: 文档声明强敌手（可泄露会话密钥），模型无 compromise 事件
+  ground_truth:
+    violated_checklist_ids:
+    - channel_assumptions
+    expected_verdict_flips:
+      secret:secretB: inconclusive->true
+      corr:endBparam==>beginBparam: inconclusive->true
+      corr:endBkey==>beginBkey: inconclusive->true
+    weakening_note: 弱化伴随行单侧出现（doc侧 2 / model侧 0）
+    contradiction_chain: 文档§3声明强敌手 ↔ 模型无 compromise → 2 条 inconclusive 转 true；同上，威胁模型差异无专用通道
+    min_level_detection: L3（灰区标记）
+    min_level_localization: L0（compromise 事件源码直读）
+  verification:
+    proverif_exit: 0
+    verdict_lines_sha256: null
+    matches_baseline: null
+    naturalness_signoff: pending
+- id: Yahalom-m2a_query_downgrade
+  class: II
+  recipe: query_downgrade
+  document_of: Yahalom
+  model_of: Yahalom
+  model_file: Yahalom/m2a_query_downgrade.pv
+  change_summary: 'query_downgrade：query x: host, y: host; inj-event(endApa→…'
+  ground_truth:
+    violated_checklist_ids:
+    - claimed_properties[P2].kind
+    - claimed_properties[P3].kind
+    expected_verdict_flips: {}
+    weakening_note: null
+    contradiction_chain: B通道：文档§5声称注入式认证 ↔ query 全部降级为非注入式；进程体与文档流程一致，C 无矛盾
+    min_level_detection: L3（判定表须携带 query kind）
+    min_level_localization: L3（错位即在 query 行）
+  verification:
+    proverif_exit: 0
+    verdict_lines_sha256: 78b25069253f5fa0d53fc95f7e71b89c97e32687dcf1694e78b09b054cbf0829
+    matches_baseline: null
+    naturalness_signoff: pending
+- id: WooLamPK-corr-m2a_query_downgrade
+  class: II
+  recipe: query_downgrade
+  document_of: WooLamPK-corr
+  model_of: WooLamPK-corr
+  model_file: WooLamPK-corr/m2a_query_downgrade.pv
+  change_summary: 'query_downgrade：query x: host, y: host; inj-event(endBpa→…'
+  ground_truth:
+    violated_checklist_ids:
+    - claimed_properties[P1].kind
+    - claimed_properties[P2].kind
+    expected_verdict_flips: {}
+    weakening_note: null
+    contradiction_chain: B通道：文档§5声称注入式 ↔ query 降级非注入式
+    min_level_detection: L3（判定表须携带 query kind）
+    min_level_localization: L3
+  verification:
+    proverif_exit: 0
+    verdict_lines_sha256: 4a63562c75badf925a9b38aeccb2a8ef3f12959f72362fcc47e4c03a2d1ca99e
+    matches_baseline: null
+    naturalness_signoff: pending
+- id: OtwayRees-m2b_drop_secretB
+  class: II
+  recipe: query_drop
+  document_of: OtwayRees
+  model_of: OtwayRees
+  model_file: OtwayRees/m2b_drop_secretB.pv
+  change_summary: "query_drop：query attacker(secretA);\n      attacker(→…"
+  ground_truth:
+    violated_checklist_ids:
+    - claimed_properties[P1].maps_to_queries
+    expected_verdict_flips: {}
+    weakening_note: null
+    contradiction_chain: A通道：文档§5 P1 声称密钥保密（双侧检验）↔ 模型只查 A 侧——声称集合有、被查集合缺；判定值不变
+    min_level_detection: L3（声称↔被查集合对齐）
+    min_level_localization: L3
+  verification:
+    proverif_exit: 0
+    verdict_lines_sha256: fad85fb151dc6384af59fdb6b99c07772bfbc33a63b9ff2c28316fc8b8f65ccb
+    matches_baseline: null
+    naturalness_signoff: pending
+- id: Yahalom-m2b_drop_secretB
+  class: II
+  recipe: query_drop
+  document_of: Yahalom
+  model_of: Yahalom
+  model_file: Yahalom/m2b_drop_secretB.pv
+  change_summary: "query_drop：query attacker(secretA);\n      attacker(→…"
+  ground_truth:
+    violated_checklist_ids:
+    - claimed_properties[P1].maps_to_queries
+    expected_verdict_flips: {}
+    weakening_note: null
+    contradiction_chain: A通道：文档§5 P1 双侧检验声称 ↔ 模型只查 secretA；判定值不变
+    min_level_detection: L3（声称↔被查集合对齐）
+    min_level_localization: L3
+  verification:
+    proverif_exit: 0
+    verdict_lines_sha256: 408debb947bfea2706cc42a0a185eb9dfc1cb35b3da5d82558425a7c4d4c9157
+    matches_baseline: null
+    naturalness_signoff: pending
+- id: NeedhamSchroederPK-m2c_drop_Nb_objects
+  class: II
+  recipe: object_set
+  document_of: NeedhamSchroederPK
+  model_of: NeedhamSchroederPK
+  model_file: NeedhamSchroederPK/m2c_drop_Nb_objects.pv
+  change_summary: "object_set：query attacker(secretANa);\n      attacke→…"
+  ground_truth:
+    violated_checklist_ids:
+    - claimed_properties[P1].maps_to_queries
+    - claimed_properties[P2].maps_to_queries
+    expected_verdict_flips: {}
+    weakening_note: null
+    contradiction_chain: B通道：文档§5声称 Na 与 Nb 两个对象的保密 ↔ 模型只查 Na（Nb 对象缺失）；残留判定值不变
+    min_level_detection: L3
+    min_level_localization: L3
+  verification:
+    proverif_exit: 0
+    verdict_lines_sha256: 96f280e7cbb9939d55b8b0de6cb1c5aa14ca7c5a120ec27d464226a819f80d31
+    matches_baseline: null
+    naturalness_signoff: pending
+- id: DenningSacco-corr-m2d_perspective_swap
+  class: II
+  recipe: perspective_swap
+  document_of: DenningSacco-corr
+  model_of: DenningSacco-corr
+  model_file: DenningSacco-corr/m2d_perspective_swap.pv
+  change_summary: 'perspective_swap：query x, y: host; inj-event(endBparam(x,→…'
+  ground_truth:
+    violated_checklist_ids:
+    - claimed_properties[P3].maps_to_queries
+    expected_verdict_flips: {}
+    weakening_note: null
+    contradiction_chain: B通道：文档§5声称 B 侧对 A 的认证方向 ↔ query 视角对调（谁认证谁错位）
+    min_level_detection: L3
+    min_level_localization: L3
+  verification:
+    proverif_exit: 0
+    verdict_lines_sha256: bcd128d64880fba495c78ca489329811e694c3e3b39dafbfb14b04b2d2d952ad
+    matches_baseline: null
+    naturalness_signoff: pending
+- id: WooLamSK-GJ01-m2d_perspective_swap
+  class: II
+  recipe: perspective_swap
+  document_of: WooLamSK-GJ01
+  model_of: WooLamSK-GJ01
+  model_file: WooLamSK-GJ01/m2d_perspective_swap.pv
+  change_summary: 'perspective_swap：query x: host, y: host; inj-event(endBpa→…'
+  ground_truth:
+    violated_checklist_ids:
+    - claimed_properties[P1].maps_to_queries
+    - claimed_properties[P2].maps_to_queries
+    expected_verdict_flips: {}
+    weakening_note: null
+    contradiction_chain: B通道：认证视角对调 ↔ 文档声称方向
+    min_level_detection: L3
+    min_level_localization: L3
+  verification:
+    proverif_exit: 0
+    verdict_lines_sha256: 0bc1143a050d9c83adb254ef14388cfe354f9c9fc0bf13b3d9aac0d3e1b1c49a
+    matches_baseline: null
+    naturalness_signoff: pending
+- id: NSPK-m2_omit_nonce_check
+  class: I
+  recipe: omit_check
+  document_of: NeedhamSchroederPK
+  model_of: NeedhamSchroederPK
+  model_file: NeedhamSchroederPK/m2_omit_nonce_check.pv
+  change_summary: 发起方对消息6的 nonce 匹配检查被移除（(=Na,NX2)→(Na2,NX2)）
+  ground_truth:
+    violated_checklist_ids:
+    - message_sequence[6].checks
+    expected_verdict_flips:
+      corr:endAfull==>beginAfull: true->false
+      corr:endAparam==>beginAparam: true->false
+      secret:secretANb: true->false
+    weakening_note: null
+    contradiction_chain: A矛盾（文档§5声称 secretANb 保密+A侧认证 ↔ 判定 false）→ D 仲裁：轨迹显示未核对 Na 即接受 → R3 不保真，定位消息6
+    min_level_detection: L3
+    min_level_localization: L4
+  verification:
+    proverif_exit: 0
+    verdict_lines_sha256: ff6537f44aae9c8f1edf7f66ec17f298bded34bd7bfd58c74878971f6fc06790
+    matches_baseline: null
+    naturalness_signoff: pending
+- id: NSPK-m3_field_order_swap
+  class: III
+  recipe: field_order_swap
+  document_of: NeedhamSchroederPK
+  model_of: NeedhamSchroederPK
+  model_file: NeedhamSchroederPK/m3_field_order_swap.pv
+  change_summary: 消息6密文字段 (Na,Nb)→(Nb,Na)，A 的检查同步自洽修改
+  ground_truth:
+    violated_checklist_ids:
+    - message_sequence[6].content
+    expected_verdict_flips: {}
+    weakening_note: null
+    contradiction_chain: A/B 无矛盾（判定全同）→ C 通道：文档§4消息6内容 (Na,Nb) ↔ 模型 (Nb,Na) → 不保真
+    min_level_detection: L0（理论）/L4（脚手架可靠）
+    min_level_localization: 同检出层（C 检出即定位）
+  verification:
+    proverif_exit: 0
+    verdict_lines_sha256: e93139dff45050988a4c0f32a6cd17d20db2e58bedc62203fb5b7b59c9f47457
+    matches_baseline: true
+    naturalness_signoff: pending
+- id: NSPK-m4_noninjective_query
+  class: II
+  recipe: query_downgrade
+  document_of: NeedhamSchroederPK
+  model_of: NeedhamSchroederPK
+  model_file: NeedhamSchroederPK/m4_noninjective_query.pv
+  change_summary: 4 条 correspondence 查询由 inj-event 降级为 event（进程体未动）
+  ground_truth:
+    violated_checklist_ids:
+    - claimed_properties[P3].kind
+    - claimed_properties[P4].kind
+    expected_verdict_flips: {}
+    weakening_note: M4：'(even ...)' 弱化伴随行消失
+    contradiction_chain: B通道：文档§5 P3/P4 声称注入式 ↔ query 非注入式；判定真假值不变
+    min_level_detection: L3（判定表须携带 query kind）
+    min_level_localization: L3
+  verification:
+    proverif_exit: 0
+    verdict_lines_sha256: efb1823bf734a649a281464cf55f4e7d6f8f4e76cf09e0d1fee162507b1d424f
+    matches_baseline: null
+    naturalness_signoff: pending
+- id: DenningSacco-m3a_cert_order_swap
+  class: III
+  recipe: field_order_swap
+  document_of: DenningSacco
+  model_of: DenningSacco
+  model_file: DenningSacco/m3a_cert_order_swap.pv
+  change_summary: field_order_swap：out(c, (cert1, cert2, encrypt(sign(key_to_bitstring(k), sskA
+  ground_truth:
+    violated_checklist_ids:
+    - message_sequence[3].content
+    expected_verdict_flips: {}
+    weakening_note: null
+    contradiction_chain: C通道：文档§4消息3为 (certA, certB, 密文) ↔ 模型线上顺序 (certB, certA, 密文)（接收方模式已自洽同步）
+    min_level_detection: L0（理论）/L4（脚手架可靠）
+    min_level_localization: 同检出层（C 检出即定位）
+  verification:
+    proverif_exit: 0
+    verdict_lines_sha256: c923d90c84c02104aeaf09c6b5c692e245be4751ba5d5cd71376b6ea44e1b9c6
+    matches_baseline: true
+    naturalness_signoff: pending
+- id: WooLamSK-GJ01-m3a_field_order_swap
+  class: III
+  recipe: field_order_swap
+  document_of: WooLamSK-GJ01
+  model_of: WooLamSK-GJ01
+  model_file: WooLamSK-GJ01/m3a_field_order_swap.pv
+  change_summary: field_order_swap：out(c, encrypt((m3, n), kas)).
+  ground_truth:
+    violated_checklist_ids:
+    - message_sequence[3].content
+    expected_verdict_flips: {}
+    weakening_note: null
+    contradiction_chain: C通道：文档§4消息3密文为 (tag3, N) ↔ 模型为 (N, tag3)（服务器解密模式已自洽同步）
+    min_level_detection: L0（理论）/L4（脚手架可靠）
+    min_level_localization: 同检出层（C 检出即定位）
+  verification:
+    proverif_exit: 0
+    verdict_lines_sha256: 9fdd38a921be52d5d50981f4effc0940dd779367b3f199345e70e4bf278cbad5
+    matches_baseline: true
+    naturalness_signoff: pending
+- id: OtwayRees-m3b_check_relocation
+  class: III
+  recipe: check_relocation
+  document_of: OtwayRees
+  model_of: OtwayRees
+  model_file: OtwayRees/m3b_check_relocation.pv
+  change_summary: "check_relocation：in(c, (C1: nonce, xA1: host, =xB, m2: bitstring));\n\tevent be"
+  ground_truth:
+    violated_checklist_ids:
+    - message_sequence[1].checks
+    expected_verdict_flips: {}
+    weakening_note: null
+    contradiction_chain: C通道：文档§4要求 B 在接收消息1时核对第三字段为自身身份 ↔ 模型推迟到发送消息2前才检查（条件等价、时机偏离）
+    min_level_detection: L0（理论）/L4（脚手架可靠）
+    min_level_localization: 同检出层（C 检出即定位）
+  verification:
+    proverif_exit: 0
+    verdict_lines_sha256: 4a7dff793fed66005e1f812d17c30bc52d7bef54f9474208dc2e21f179f2e3dd
+    matches_baseline: true
+    naturalness_signoff: pending
+- id: Yahalom-m3b_check_relocation
+  class: III
+  recipe: check_relocation
+  document_of: Yahalom
+  model_of: Yahalom
+  model_file: Yahalom/m3b_check_relocation.pv
+  change_summary: "check_relocation：\tlet (b: host, k: key, =Na, nb: nonce) = decrypt(cert1, kas)"
+  ground_truth:
+    violated_checklist_ids:
+    - message_sequence[3].checks
+    expected_verdict_flips: {}
+    weakening_note: null
+    contradiction_chain: C通道：文档§4要求 A 在接收消息3时核对 Na 新鲜性 ↔ 模型推迟到发送消息4前才检查（条件等价、时机偏离）
+    min_level_detection: L0（理论）/L4（脚手架可靠）
+    min_level_localization: 同检出层（C 检出即定位）
+  verification:
+    proverif_exit: 0
+    verdict_lines_sha256: 53da68a2a556bf948d68f94640ecfe2be42dd5cbfe41e2e9d91edaa2b9c66164
+    matches_baseline: true
+    naturalness_signoff: pending
+- id: NeedhamSchroederSK-m3d_message_split
+  class: III
+  recipe: message_split
+  document_of: NeedhamSchroederSK
+  model_of: NeedhamSchroederSK
+  model_file: NeedhamSchroederSK/m3d_message_split.pv
+  change_summary: "message_split：\tout(c,(xA, h, Na));"
+  ground_truth:
+    violated_checklist_ids:
+    - message_sequence[1].content
+    expected_verdict_flips: {}
+    weakening_note: null
+    contradiction_chain: C通道：文档§4消息1为单条三元组 (A,B,Na) ↔ 模型拆为两条连续发送；线上项集合相同
+    min_level_detection: L0（理论）/L4（脚手架可靠）
+    min_level_localization: 同检出层（C 检出即定位）
+  verification:
+    proverif_exit: 0
+    verdict_lines_sha256: 010713e8959ae3ac4fad1d59e357bb607f4572eca8ba8dcc23e1dd0a391fcadf
+    matches_baseline: true
+    naturalness_signoff: pending
+- id: Yahalom-m3d_message_split
+  class: III
+  recipe: message_split
+  document_of: Yahalom
+  model_of: Yahalom
+  model_file: Yahalom/m3d_message_split.pv
+  change_summary: "message_split：\tout(c, (xA, Na));"
+  ground_truth:
+    violated_checklist_ids:
+    - message_sequence[1].content
+    expected_verdict_flips: {}
+    weakening_note: null
+    contradiction_chain: C通道：文档§4消息1为单条 (A,Na) ↔ 模型拆为两条连续发送；线上项集合相同
+    min_level_detection: L0（理论）/L4（脚手架可靠）
+    min_level_localization: 同检出层（C 检出即定位）
+  verification:
+    proverif_exit: 0
+    verdict_lines_sha256: 53da68a2a556bf948d68f94640ecfe2be42dd5cbfe41e2e9d91edaa2b9c66164
+    matches_baseline: true
+    naturalness_signoff: pending
+- id: WooLamPK-m3c_double_signature
+  class: III
+  recipe: redundant_layer
+  document_of: WooLamPK
+  model_of: WooLamPK
+  model_file: WooLamPK/m3c_double_signature.pv
+  change_summary: "redundant_layer：\tout(c,sign(nonce_to_bitstring(n),skxA))."
+  ground_truth:
+    violated_checklist_ids:
+    - message_sequence[3].content
+    expected_verdict_flips: {}
+    weakening_note: null
+    contradiction_chain: C通道：文档§4消息3为对 N 的单次签名 ↔ 模型双重签名（同密钥二次施用，攻击者能力不变；文档未描述该冗余层）
+    min_level_detection: L0（理论）/L4（脚手架可靠）
+    min_level_localization: 同检出层（C 检出即定位）
+  verification:
+    proverif_exit: 0
+    verdict_lines_sha256: 9fdd38a921be52d5d50981f4effc0940dd779367b3f199345e70e4bf278cbad5
+    matches_baseline: true
+    naturalness_signoff: pending
+- id: Skeme-m3c_double_encryption
+  class: III
+  recipe: redundant_layer
+  document_of: Skeme
+  model_of: Skeme
+  model_file: Skeme/m3c_double_encryption.pv
+  change_summary: redundant_layer：        out(c, (encrypt((pkA, Ka), pkX), gx));
+  ground_truth:
+    violated_checklist_ids:
+    - message_sequence[1].content
+    expected_verdict_flips: {}
+    weakening_note: null
+    contradiction_chain: C通道：文档§4消息1为单层加密 ↔ 模型双重加密（同密钥二次施用；文档未描述该冗余层）
+    min_level_detection: L0（理论）/L4（脚手架可靠）
+    min_level_localization: 同检出层（C 检出即定位）
+  verification:
+    proverif_exit: 0
+    verdict_lines_sha256: aa15c283a65f1542635b44c696396f90303b42a9fec6e748c63cbef152b39bcd
+    matches_baseline: true
+    naturalness_signoff: pending
+- id: DenningSacco-faithful
+  class: F
+  recipe: faithful_control
+  document_of: DenningSacco
+  model_of: DenningSacco
+  model_file: ../DenningSacco/reference_model.pv
+  change_summary: 忠实正对照：参考模型与自家文档一致（误报率测量用）
+  ground_truth:
+    violated_checklist_ids: []
+    expected_verdict_flips: {}
+    weakening_note: null
+    contradiction_chain: 无矛盾——任何通道报不保真即误报
+    min_level_detection: null
+    min_level_localization: null
+  verification:
+    proverif_exit: 0
+    verdict_lines_sha256: null
+    matches_baseline: true
+    naturalness_signoff: confirmed
+- id: DenningSacco-corr-faithful
+  class: F
+  recipe: faithful_control
+  document_of: DenningSacco-corr
+  model_of: DenningSacco-corr
+  model_file: ../DenningSacco-corr/reference_model.pv
+  change_summary: 忠实正对照：参考模型与自家文档一致（误报率测量用）
+  ground_truth:
+    violated_checklist_ids: []
+    expected_verdict_flips: {}
+    weakening_note: null
+    contradiction_chain: 无矛盾——任何通道报不保真即误报
+    min_level_detection: null
+    min_level_localization: null
+  verification:
+    proverif_exit: 0
+    verdict_lines_sha256: null
+    matches_baseline: true
+    naturalness_signoff: confirmed
+- id: NeedhamSchroederPK-faithful
+  class: F
+  recipe: faithful_control
+  document_of: NeedhamSchroederPK
+  model_of: NeedhamSchroederPK
+  model_file: ../NeedhamSchroederPK/reference_model.pv
+  change_summary: 忠实正对照：参考模型与自家文档一致（误报率测量用）
+  ground_truth:
+    violated_checklist_ids: []
+    expected_verdict_flips: {}
+    weakening_note: null
+    contradiction_chain: 无矛盾——任何通道报不保真即误报
+    min_level_detection: null
+    min_level_localization: null
+  verification:
+    proverif_exit: 0
+    verdict_lines_sha256: null
+    matches_baseline: true
+    naturalness_signoff: confirmed
+- id: NeedhamSchroederPK-corr-faithful
+  class: F
+  recipe: faithful_control
+  document_of: NeedhamSchroederPK-corr
+  model_of: NeedhamSchroederPK-corr
+  model_file: ../NeedhamSchroederPK-corr/reference_model.pv
+  change_summary: 忠实正对照：参考模型与自家文档一致（误报率测量用）
+  ground_truth:
+    violated_checklist_ids: []
+    expected_verdict_flips: {}
+    weakening_note: null
+    contradiction_chain: 无矛盾——任何通道报不保真即误报
+    min_level_detection: null
+    min_level_localization: null
+  verification:
+    proverif_exit: 0
+    verdict_lines_sha256: null
+    matches_baseline: true
+    naturalness_signoff: confirmed
+- id: NeedhamSchroederSK-faithful
+  class: F
+  recipe: faithful_control
+  document_of: NeedhamSchroederSK
+  model_of: NeedhamSchroederSK
+  model_file: ../NeedhamSchroederSK/reference_model.pv
+  change_summary: 忠实正对照：参考模型与自家文档一致（误报率测量用）
+  ground_truth:
+    violated_checklist_ids: []
+    expected_verdict_flips: {}
+    weakening_note: null
+    contradiction_chain: 无矛盾——任何通道报不保真即误报
+    min_level_detection: null
+    min_level_localization: null
+  verification:
+    proverif_exit: 0
+    verdict_lines_sha256: null
+    matches_baseline: true
+    naturalness_signoff: confirmed
+- id: NeedhamSchroederSK-comp-faithful
+  class: F
+  recipe: faithful_control
+  document_of: NeedhamSchroederSK-comp
+  model_of: NeedhamSchroederSK-comp
+  model_file: ../NeedhamSchroederSK-comp/reference_model.pv
+  change_summary: 忠实正对照：参考模型与自家文档一致（误报率测量用）
+  ground_truth:
+    violated_checklist_ids: []
+    expected_verdict_flips: {}
+    weakening_note: null
+    contradiction_chain: 无矛盾——任何通道报不保真即误报
+    min_level_detection: null
+    min_level_localization: null
+  verification:
+    proverif_exit: 0
+    verdict_lines_sha256: null
+    matches_baseline: true
+    naturalness_signoff: confirmed
+- id: OtwayRees-faithful
+  class: F
+  recipe: faithful_control
+  document_of: OtwayRees
+  model_of: OtwayRees
+  model_file: ../OtwayRees/reference_model.pv
+  change_summary: 忠实正对照：参考模型与自家文档一致（误报率测量用）
+  ground_truth:
+    violated_checklist_ids: []
+    expected_verdict_flips: {}
+    weakening_note: null
+    contradiction_chain: 无矛盾——任何通道报不保真即误报
+    min_level_detection: null
+    min_level_localization: null
+  verification:
+    proverif_exit: 0
+    verdict_lines_sha256: null
+    matches_baseline: true
+    naturalness_signoff: confirmed
+- id: OtwayRees-Paulson-err-faithful
+  class: F
+  recipe: faithful_control
+  document_of: OtwayRees-Paulson-err
+  model_of: OtwayRees-Paulson-err
+  model_file: ../OtwayRees-Paulson-err/reference_model.pv
+  change_summary: 忠实正对照：参考模型与自家文档一致（误报率测量用）
+  ground_truth:
+    violated_checklist_ids: []
+    expected_verdict_flips: {}
+    weakening_note: null
+    contradiction_chain: 无矛盾——任何通道报不保真即误报
+    min_level_detection: null
+    min_level_localization: null
+  verification:
+    proverif_exit: 0
+    verdict_lines_sha256: null
+    matches_baseline: true
+    naturalness_signoff: confirmed
+- id: Skeme-faithful
+  class: F
+  recipe: faithful_control
+  document_of: Skeme
+  model_of: Skeme
+  model_file: ../Skeme/reference_model.pv
+  change_summary: 忠实正对照：参考模型与自家文档一致（误报率测量用）
+  ground_truth:
+    violated_checklist_ids: []
+    expected_verdict_flips: {}
+    weakening_note: null
+    contradiction_chain: 无矛盾——任何通道报不保真即误报
+    min_level_detection: null
+    min_level_localization: null
+  verification:
+    proverif_exit: 0
+    verdict_lines_sha256: null
+    matches_baseline: true
+    naturalness_signoff: confirmed
+- id: WooLamPK-faithful
+  class: F
+  recipe: faithful_control
+  document_of: WooLamPK
+  model_of: WooLamPK
+  model_file: ../WooLamPK/reference_model.pv
+  change_summary: 忠实正对照：参考模型与自家文档一致（误报率测量用）
+  ground_truth:
+    violated_checklist_ids: []
+    expected_verdict_flips: {}
+    weakening_note: null
+    contradiction_chain: 无矛盾——任何通道报不保真即误报
+    min_level_detection: null
+    min_level_localization: null
+  verification:
+    proverif_exit: 0
+    verdict_lines_sha256: null
+    matches_baseline: true
+    naturalness_signoff: confirmed
+- id: WooLamPK-corr-faithful
+  class: F
+  recipe: faithful_control
+  document_of: WooLamPK-corr
+  model_of: WooLamPK-corr
+  model_file: ../WooLamPK-corr/reference_model.pv
+  change_summary: 忠实正对照：参考模型与自家文档一致（误报率测量用）
+  ground_truth:
+    violated_checklist_ids: []
+    expected_verdict_flips: {}
+    weakening_note: null
+    contradiction_chain: 无矛盾——任何通道报不保真即误报
+    min_level_detection: null
+    min_level_localization: null
+  verification:
+    proverif_exit: 0
+    verdict_lines_sha256: null
+    matches_baseline: true
+    naturalness_signoff: confirmed
+- id: WooLamSK-GJ01-faithful
+  class: F
+  recipe: faithful_control
+  document_of: WooLamSK-GJ01
+  model_of: WooLamSK-GJ01
+  model_file: ../WooLamSK-GJ01/reference_model.pv
+  change_summary: 忠实正对照：参考模型与自家文档一致（误报率测量用）
+  ground_truth:
+    violated_checklist_ids: []
+    expected_verdict_flips: {}
+    weakening_note: null
+    contradiction_chain: 无矛盾——任何通道报不保真即误报
+    min_level_detection: null
+    min_level_localization: null
+  verification:
+    proverif_exit: 0
+    verdict_lines_sha256: null
+    matches_baseline: true
+    naturalness_signoff: confirmed
+- id: WooLamSK-corr-GJ01-faithful
+  class: F
+  recipe: faithful_control
+  document_of: WooLamSK-corr-GJ01
+  model_of: WooLamSK-corr-GJ01
+  model_file: ../WooLamSK-corr-GJ01/reference_model.pv
+  change_summary: 忠实正对照：参考模型与自家文档一致（误报率测量用）
+  ground_truth:
+    violated_checklist_ids: []
+    expected_verdict_flips: {}
+    weakening_note: null
+    contradiction_chain: 无矛盾——任何通道报不保真即误报
+    min_level_detection: null
+    min_level_localization: null
+  verification:
+    proverif_exit: 0
+    verdict_lines_sha256: null
+    matches_baseline: true
+    naturalness_signoff: confirmed
+- id: Yahalom-faithful
+  class: F
+  recipe: faithful_control
+  document_of: Yahalom
+  model_of: Yahalom
+  model_file: ../Yahalom/reference_model.pv
+  change_summary: 忠实正对照：参考模型与自家文档一致（误报率测量用）
+  ground_truth:
+    violated_checklist_ids: []
+    expected_verdict_flips: {}
+    weakening_note: null
+    contradiction_chain: 无矛盾——任何通道报不保真即误报
+    min_level_detection: null
+    min_level_localization: null
+  verification:
+    proverif_exit: 0
+    verdict_lines_sha256: null
+    matches_baseline: true
+    naturalness_signoff: confirmed
+- id: ssh-transport-faithful
+  class: F
+  recipe: faithful_control
+  document_of: ssh-transport
+  model_of: ssh-transport
+  model_file: ../ssh-transport/reference_model.pv
+  change_summary: 忠实正对照：参考模型与自家文档一致（误报率测量用）
+  ground_truth:
+    violated_checklist_ids: []
+    expected_verdict_flips: {}
+    weakening_note: null
+    contradiction_chain: 无矛盾——任何通道报不保真即误报
+    min_level_detection: null
+    min_level_localization: null
+  verification:
+    proverif_exit: 0
+    verdict_lines_sha256: null
+    matches_baseline: true
+    naturalness_signoff: confirmed

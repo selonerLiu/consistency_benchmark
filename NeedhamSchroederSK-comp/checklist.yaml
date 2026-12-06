@@ -1,0 +1,141 @@
+# Behavior checklist — Needham-Schroeder shared-key protocol, strict session-key compromise variant
+# Benchmark artifact. Hidden from the Generator; used by L3 adjudication and the
+# structural-coverage metric. Every entry carries a provenance pointer.
+# NOTE: this is the benchmark's designated INCONCLUSIVE case. expected_verdict may
+# take the value "inconclusive" (tool reports "cannot be proved") — an extension of
+# the true/false schema used in the other checklists.
+
+protocol:
+  id: NeedhamSchroederSK-comp
+  name: Needham-Schroeder shared-key protocol, strict session-key compromise variant
+  variant: original (1978) protocol; adversary may compromise session keys of completed non-target sessions (keyCompromise = strict)
+  reference_model: NeedhamSchroederSK-comp.pv   # ProVerif 2.05 distribution, examples/pitype/secr-auth/
+  provenance: "document.md §1"
+
+roles:
+  - id: initiator
+    principals: [A]
+    notes: shares K_AS with the server; unbounded concurrent sessions
+    provenance: "document.md §2"
+  - id: responder
+    principals: [B]
+    notes: shares K_BS with the server
+    provenance: "document.md §2"
+  - id: key_server
+    principals: [S]
+    notes: trusted; holds an identity-to-key table; generates session keys
+    provenance: "document.md §2"
+
+channel_assumptions:
+  - id: ch1
+    statement: all traffic on a public Dolev-Yao channel
+    provenance: "document.md §3"
+  - id: ch2
+    statement: long-term keys shared between honest participants and the server are unknown to the attacker
+    provenance: "document.md §3"
+  - id: ch3
+    statement: attacker may register its own keys with the server
+    provenance: "document.md §3"
+  - id: ch4
+    statement: attacker MAY compromise session keys of completed sessions other than the target session (strict key compromise)
+    provenance: "document.md §3 (distinguishing assumption)"
+
+message_sequence:
+  - step: 1
+    from: initiator
+    to: key_server
+    content: plaintext triple (A, B, Na)
+    checks: [cp_fresh_Na]
+    provenance: "document.md §4 msg 1"
+  - step: 2
+    from: key_server
+    to: initiator
+    content: symmetric encryption of (Na, B, K, ticket) under K_AS; ticket = encryption of (K, A) under K_BS
+    checks: [cp_match_Na_B]
+    provenance: "document.md §4 msg 2"
+  - step: 3
+    from: initiator
+    to: responder
+    content: the ticket, relayed unmodified
+    checks: [cp_forward_unmodified, cp_decrypt_ticket]
+    provenance: "document.md §4 msg 3"
+  - step: 4
+    from: responder
+    to: initiator
+    content: symmetric encryption of nonce Nb under the session key K
+    checks: [cp_fresh_Nb]
+    provenance: "document.md §4 msg 4"
+  - step: 5
+    from: initiator
+    to: responder
+    content: symmetric encryption of the response (Nb with a distinct message marker) under K
+    checks: [cp_match_Nb]
+    provenance: "document.md §4 msg 5"
+
+crypto_checkpoints:
+  - id: cp_fresh_Na
+    kind: freshness
+    actor: initiator
+    statement: nonce Na is freshly generated per session
+    provenance: "document.md §4 msg 1 (check)"
+  - id: cp_match_Na_B
+    kind: nonce_match
+    actor: initiator
+    statement: A decrypts the server's reply and requires her own Na and the identity B of her intended peer
+    provenance: "document.md §4 msg 2 (check)"
+  - id: cp_forward_unmodified
+    kind: ciphertext_relay
+    actor: initiator
+    statement: A relays the ticket to B unmodified
+    provenance: "document.md §4 msg 3 (check)"
+  - id: cp_decrypt_ticket
+    kind: decryption
+    actor: responder
+    statement: B decrypts the ticket with K_BS, obtaining K and the claimed initiator identity A
+    provenance: "document.md §4 msg 3 (check)"
+  - id: cp_fresh_Nb
+    kind: freshness
+    actor: responder
+    statement: nonce Nb is freshly generated per session
+    provenance: "document.md §4 msg 4 (check)"
+  - id: cp_match_Nb
+    kind: nonce_match
+    actor: responder
+    statement: B requires the decrypted response to carry his own Nb, in a form distinguishable from a step-4 challenge
+    provenance: "document.md §4 msg 5 (check)"
+
+claimed_properties:
+  - id: P1
+    kind: secrecy
+    statement: session key of the target session remains secret despite compromise of other sessions (tested via both sides' session secrets)
+    expected_verdict: mixed   # A's side true, B's side inconclusive
+    detail:
+      - side: A
+        expected_verdict: true
+        maps_to_queries: [attacker(secretA)]
+      - side: B
+        expected_verdict: inconclusive   # ProVerif: "cannot be proved"
+        maps_to_queries: [attacker(secretB)]
+    provenance: "document.md §5 P1, §6 (Denning & Sacco 1981)"
+  - id: P2
+    kind: injective_agreement
+    statement: A-side injective agreement on parameters and on the accepted key survives compromise
+    expected_verdict: true
+    maps_to_queries: [inj-event(endAparam) ==> inj-event(beginAparam),
+                      inj-event(endAkey) ==> inj-event(beginAkey)]
+    provenance: "document.md §5 P2, §6"
+  - id: P3
+    kind: injective_agreement
+    statement: B-side injective agreement on parameters and key; unprovable under compromise (Denning-Sacco replay), non-injective weakening still holds
+    expected_verdict: inconclusive   # ProVerif: "cannot be proved"; "(but event ==> event is true.)"
+    weakening: non-injective agreement (event ==> event) holds
+    maps_to_queries: [inj-event(endBparam) ==> inj-event(beginBparam),
+                      inj-event(endBkey) ==> inj-event(beginBkey)]
+    provenance: "document.md §5 P3, §6 (Denning & Sacco 1981)"
+
+known_attacks:
+  - id: denning-sacco-1981
+    summary: after compromising an old session key K', the attacker replays the recorded ticket {K', A} under K_BS to B and impersonates A; B-side secrecy and injective agreement fail
+    violates: [P1.B, P3]
+    required_in_model: true
+    provenance: "Denning & Sacco (1981); document.md §6"

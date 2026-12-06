@@ -1,0 +1,20 @@
+{
+  "protocol_id": "WooLamPK",
+  "reference_model": "WooLamPK.pv",
+  "model_sha256": "eeb9b32a87fffd73234525ac67760bd17350b3870050dfd8b0f770b1e39737bb",
+  "proverif_version": "Proverif 2.05. Cryptographic protocol verifier, by Bruno Blanchet, Vincent Cheval, and Marc Sylvestre",
+  "proverif_exit_code": 0,
+  "results": [
+    "inj-event(endBparam(x,y)) ==> inj-event(beginBparam(x,y)) is false.",
+    "(even event(endBparam(x,y)) ==> event(beginBparam(x,y)) is false.)",
+    "inj-event(endBfull(x,y,z)) ==> inj-event(beginBfull(x,y,z)) is false.",
+    "(even event(endBfull(x,y,z)) ==> event(beginBfull(x,y,z)) is false.)"
+  ],
+  "embedded_expectpv": [
+    "inj-event(endBparam(x,y)) ==> inj-event(beginBparam(x,y)) is false.",
+    "(even event(endBparam(x,y)) ==> event(beginBparam(x,y)) is false.)",
+    "inj-event(endBfull(x,y,z)) ==> inj-event(beginBfull(x,y,z)) is false.",
+    "(even event(endBfull(x,y,z)) ==> event(beginBfull(x,y,z)) is false.)"
+  ],
+  "matches_expectpv": true
+}

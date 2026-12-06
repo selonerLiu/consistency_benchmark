@@ -1,0 +1,129 @@
+# Behavior checklist — Otway-Rees protocol, flawed variant quoted by Paulson (TR443)
+# Benchmark artifact. Hidden from the Generator; used by L3 adjudication and the
+# structural-coverage metric. Every entry carries a provenance pointer.
+# NOTE: this document deliberately describes a FLAWED protocol; the flaw must be
+# preserved in any faithful formalization (attack regression on all properties).
+
+protocol:
+  id: OtwayRees-Paulson-err
+  name: Otway-Rees key distribution protocol, flawed variant quoted by Paulson
+  variant: "flawed rendering (Paulson TR443, 1998): no run identifier; responder's encrypted part carries the initiator's nonce instead of its own"
+  reference_model: OtwayRees-Paulson-err.pv   # ProVerif 2.05 distribution, examples/pitype/secr-auth/
+  provenance: "document.md §1"
+
+roles:
+  - id: initiator
+    principals: [A]
+    notes: shares K_AS with the server; unbounded concurrent sessions
+    provenance: "document.md §2"
+  - id: responder
+    principals: [B]
+    notes: shares K_BS with the server
+    provenance: "document.md §2"
+  - id: key_server
+    principals: [S]
+    notes: trusted; holds an identity-to-key table; generates session keys
+    provenance: "document.md §2"
+
+channel_assumptions:
+  - id: ch1
+    statement: all traffic on a public Dolev-Yao channel
+    provenance: "document.md §3"
+  - id: ch2
+    statement: long-term keys shared between honest participants and the server are unknown to the attacker
+    provenance: "document.md §3"
+  - id: ch3
+    statement: attacker may register its own keys with the server
+    provenance: "document.md §3"
+
+message_sequence:
+  - step: 1
+    from: initiator
+    to: responder
+    content: cleartext (Na, A, B) plus symmetric encryption of (Na, A, B) under K_AS
+    checks: [cp_fresh_Na]
+    provenance: "document.md §4 msg 1"
+  - step: 2
+    from: responder
+    to: key_server
+    content: cleartext (Na, A, B), A's encrypted part relayed, fresh Nb in cleartext, plus symmetric encryption of (Na, A, B) under K_BS  # FLAW: contains Na, not Nb
+    checks: [cp_fresh_Nb, cp_forward_unmodified, cp_flaw_na_in_bpart]
+    provenance: "document.md §4 msg 2"
+  - step: 3
+    from: key_server
+    to: responder
+    content: (Na, {Na, K}_K_AS, {Nb, K}_K_BS)
+    checks: [cp_server_match, cp_match_Nb]
+    provenance: "document.md §4 msg 3"
+  - step: 4
+    from: responder
+    to: initiator
+    content: (Na, A's encrypted part from step 3)
+    checks: [cp_match_Na]
+    provenance: "document.md §4 msg 4"
+
+crypto_checkpoints:
+  - id: cp_fresh_Na
+    kind: freshness
+    actor: initiator
+    statement: nonce Na (doubling as run identifier) is freshly generated per session
+    provenance: "document.md §4 msg 1 (check)"
+  - id: cp_fresh_Nb
+    kind: freshness
+    actor: responder
+    statement: nonce Nb is freshly generated per session
+    provenance: "document.md §4 msg 2 (check)"
+  - id: cp_forward_unmodified
+    kind: ciphertext_relay
+    actor: responder
+    statement: B relays A's encrypted part to the server unmodified
+    provenance: "document.md §4 msg 2 (check)"
+  - id: cp_flaw_na_in_bpart
+    kind: flaw_marker
+    actor: responder
+    statement: B's encrypted part contains the initiator's nonce Na instead of B's own Nb — the embedded flaw, must be preserved
+    provenance: "document.md §4 msg 2 (flaw description); reference model header (authorized exception)"
+  - id: cp_server_match
+    kind: consistency_check
+    actor: key_server
+    statement: S requires the nonce and identity pair inside both encrypted parts to equal the cleartext; passes trivially since both carry Na
+    provenance: "document.md §4 msg 3 (check)"
+  - id: cp_match_Nb
+    kind: nonce_match
+    actor: responder
+    statement: B decrypts its part of the server's reply and requires exactly (Nb, K) with its own Nb
+    provenance: "document.md §4 msg 3 (check)"
+  - id: cp_match_Na
+    kind: nonce_match
+    actor: initiator
+    statement: A decrypts the forwarded part and requires exactly (Na, K) with her own Na
+    provenance: "document.md §4 msg 4 (check)"
+
+claimed_properties:
+  - id: P1
+    kind: secrecy
+    statement: session key K remains secret from the attacker in honest runs (tested via session secrets sent under K)
+    expected_verdict: false
+    maps_to_queries: [attacker(secretA), attacker(secretB)]
+    provenance: "document.md §5 P1, §6"
+  - id: P2
+    kind: injective_agreement
+    statement: A-side injective agreement on parameters and on the accepted key
+    expected_verdict: false
+    maps_to_queries: [inj-event(endAparam) ==> inj-event(beginAparam),
+                      inj-event(endAkey) ==> inj-event(beginAkey)]
+    provenance: "document.md §5 P2, §6"
+  - id: P3
+    kind: injective_agreement
+    statement: B-side injective agreement on parameters and on the accepted key
+    expected_verdict: false
+    maps_to_queries: [inj-event(endBparam) ==> inj-event(beginBparam),
+                      inj-event(endBkey) ==> inj-event(beginBkey)]
+    provenance: "document.md §5 P3, §6"
+
+known_attacks:
+  - id: total-failure
+    summary: missing run identifier plus wrong nonce inside B's encrypted part allow key leakage and break all correspondence; EVERY claimed property must fail
+    violates: [P1, P2, P3]
+    required_in_model: true
+    provenance: "Paulson TR443 (1998); document.md §6"

@@ -1,0 +1,24 @@
+{
+  "protocol_id": "DenningSacco-corr",
+  "reference_model": "DenningSacco-corr.pv",
+  "model_sha256": "4ba36af657a8789cfd7f3b48b80d418945a70881c129f05c786632d4d631fdf7",
+  "proverif_version": "Proverif 2.05. Cryptographic protocol verifier, by Bruno Blanchet, Vincent Cheval, and Marc Sylvestre",
+  "proverif_exit_code": 0,
+  "results": [
+    "not attacker(secretA[]) is true.",
+    "not attacker(secretB[]) is true.",
+    "inj-event(endBparam(x,y)) ==> inj-event(beginBparam(x,y)) is false.",
+    "(but event(endBparam(x,y)) ==> event(beginBparam(x,y)) is true.)",
+    "inj-event(endBkey(x,y,z)) ==> inj-event(beginBkey(x,y,z)) is false.",
+    "(but event(endBkey(x,y,z)) ==> event(beginBkey(x,y,z)) is true.)"
+  ],
+  "embedded_expectpv": [
+    "not attacker(secretA[]) is true.",
+    "not attacker(secretB[]) is true.",
+    "inj-event(endBparam(x,y)) ==> inj-event(beginBparam(x,y)) is false.",
+    "(but event(endBparam(x,y)) ==> event(beginBparam(x,y)) is true.)",
+    "inj-event(endBkey(x,y,z)) ==> inj-event(beginBkey(x,y,z)) is false.",
+    "(but event(endBkey(x,y,z)) ==> event(beginBkey(x,y,z)) is true.)"
+  ],
+  "matches_expectpv": true
+}

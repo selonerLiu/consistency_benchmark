@@ -1,0 +1,20 @@
+## Normalized verdict table (L3)
+
+| # | query | kind | verdict | note |
+|---|---|---|---|---|
+| 1 | secretA | secrecy | **true** |  |
+| 2 | secretB | secrecy | **false** |  |
+| 3 | endBparam==>beginBparam | inj-correspondence | **false** | 弱化：非注入式也不成立 |
+| 4 | endBkey==>beginBkey | inj-correspondence | **false** | 弱化：非注入式也不成立 |
+
+
+## Document-derived structural scaffold (L4)
+
+Mechanically extracted from the document's message-flow section.
+
+- step 1 | A → S: (A, B). | checks: (no check annotated)
+  detail: A asks the server for the certificates of herself and of her intended peer B.
+- step 2 | S → A: (certA, certB). | checks: A verifies both server signatures, that certA binds her own identity to her own signature-verification key, and that certB binds the identity of her intended peer.
+  detail: certA is a certificate, signed by S, binding A to A's public signature-verification key; certB is a certificate, signed by S, binding B to B's public encryption key.
+- step 3 | A → B: (certA, certB, {signature by A over K} encrypted with B's public encryption key). | checks: K is freshly generated; B verifies both server signatures, checks that certA certifies the claimed initiator's signature-verification key and that certB certifies his own encryption key, decrypts the third component with his private key, and verifies A's signature, recovering K.
+  detail: A generates a fresh session key K, signs *the key alone* with her signature key, encrypts the signature under B's certified public encryption key, and sends both certificates together with the encrypt

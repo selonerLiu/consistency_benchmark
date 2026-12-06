@@ -1,0 +1,22 @@
+## Normalized verdict table (L3)
+
+| # | query | kind | verdict | note |
+|---|---|---|---|---|
+| 1 | secretA | secrecy | **true** |  |
+| 2 | secretB | secrecy | **true** |  |
+| 3 | endAparam==>beginAparam | inj-correspondence | **true** |  |
+| 4 | endAkey==>beginAkey | inj-correspondence | **true** |  |
+| 5 | endBparam==>beginBparam | inj-correspondence | **true** |  |
+| 6 | endBkey==>beginBkey | inj-correspondence | **true** |  |
+
+
+## Document-derived structural scaffold (L4)
+
+Mechanically extracted from the document's message-flow section.
+
+- step 1 | A → B: ({pkA, Ka} encrypted with pkB, g^x). | checks: Ka and x are freshly generated for this session.
+  detail: A generates a fresh nonce Ka and a fresh Diffie–Hellman exponent x, and sends her own public key and Ka encrypted under B's public key, together with her Diffie–Hellman public value g^x (g is a fixed 
+- step 2 | B → A: ({Kb} encrypted with pkA, g^y, MAC_B). | checks: Kb and y are freshly generated; A decrypts the first component to obtain Kb, derives K0 = hash(Ka, Kb), and verifies MAC_B against her own g^x, the received g^y, and the two public keys.
+  detail: B decrypts the first component, obtains A's claimed public key pkA and Ka, generates a fresh nonce Kb and a fresh exponent y, computes the authentication key K0 = hash(Ka, Kb), and replies with Kb enc
+- step 3 | A → B: MAC_A. | checks: (no check annotated)
+  detail: A replies with a keyed hash over the tuple (g^y, g^x, A's public key, B's public key) computed with K0. *Check at B: B verifies MAC_A against his own g^y, the received g^x, and the two public keys bef

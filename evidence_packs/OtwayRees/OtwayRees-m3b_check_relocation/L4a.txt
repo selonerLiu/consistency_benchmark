@@ -1,0 +1,29 @@
+## Normalized verdict table (L3)
+
+| # | query | kind | verdict | note |
+|---|---|---|---|---|
+| 1 | secretA | secrecy | **true** |  |
+| 2 | secretB | secrecy | **true** |  |
+| 3 | endAparam==>beginAparam | inj-correspondence | **false** | 弱化：非注入式也不成立 |
+| 4 | endAkey==>beginAkey | inj-correspondence | **false** | 弱化：非注入式也不成立 |
+| 5 | endBparam==>beginBparam | inj-correspondence | **false** | 弱化：非注入式也不成立 |
+| 6 | endBkey==>beginBkey | inj-correspondence | **false** | 弱化：非注入式也不成立 |
+
+## Structured attack trace (L4)
+
+### Message-level steps (in execution order)
+ 1. fresh Kas (key) created at {1}
+ 2. fresh Kbs (key) created at {2}
+ 3. RECV on c: `(B,B)`  [at {6} → model statement: `in(c, (xA: host,xB0: host))`]
+ 4. fresh C (nonce) created at {9}
+ 5. fresh Na (nonce) created at {10}
+ 6. SEND on c: `C_2, ~M_1 = B, ~M_2 = B, ~M_3 = encrypt((Na_2,C_2,B,B),Kbs_1)`  [at {11} → model statement: `out(c, (C,xA,xB0,encrypt((Na,C,xA,xB0),kA)))`]
+ 7. RECV on c: `C_2, ~M_3 = encrypt((Na_2,C_2,B,B),Kbs_1), ~M_3 = encrypt((Na_2,C_2,B,B),Kbs_1)`  [at {38} → model statement: `in(c, (C1_1: nonce,xA1_1: host,xB1_1: host,m2_2: bitstring,m3_1: bitstring))`]
+ 8. fresh k_2 (key) created at {41}
+ 9. SEND on c: `C_2, ~M_5 = encrypt((Na_2,k_5),Kbs_1), ~M_6 = encrypt((Na_2,k_5),Kbs_1)`  [at {42} → model statement: `out(c, (C1_1,encrypt((Na1,k_2),kA1),encrypt((Nb1,k_2),kB1)))`]
+10. RECV on c: `C_2, ~M_5 = encrypt((Na_2,k_5),Kbs_1)`  [at {12} → model statement: `in(c, (=C,m2: bitstring))`]
+
+### Derivation summary
+- derivation length: 12 steps
+- functions used: 1-proj-4-tuple, 2-tuple, 3-proj-3-tuple, 4-proj-4-tuple, 5-tuple
+- goal reached at step(s): [12]

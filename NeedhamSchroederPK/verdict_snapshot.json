@@ -1,0 +1,32 @@
+{
+  "protocol_id": "NeedhamSchroederPK",
+  "reference_model": "NeedhamSchroederPK.pv",
+  "model_sha256": "fc00fb309048118f330c121a892916605f865b98dbf3170da92a2e41e735d78f",
+  "proverif_version": "Proverif 2.05. Cryptographic protocol verifier, by Bruno Blanchet, Vincent Cheval, and Marc Sylvestre",
+  "proverif_exit_code": 0,
+  "results": [
+    "not attacker_bitstring(secretANa[]) is true.",
+    "not attacker_bitstring(secretANb[]) is true.",
+    "not attacker_bitstring(secretBNa[]) is false.",
+    "not attacker_bitstring(secretBNb[]) is false.",
+    "inj-event(endBparam(x,y)) ==> inj-event(beginBparam(x,y)) is false.",
+    "(even event(endBparam(x,y)) ==> event(beginBparam(x,y)) is false.)",
+    "inj-event(endBfull(x1,x2,x3,x4,x5,x6)) ==> inj-event(beginBfull(x1,x2,x3,x4,x5,x6)) is false.",
+    "(even event(endBfull(x1,x2,x3,x4,x5,x6)) ==> event(beginBfull(x1,x2,x3,x4,x5,x6)) is false.)",
+    "inj-event(endAparam(x,y)) ==> inj-event(beginAparam(x,y)) is true.",
+    "inj-event(endAfull(x1,x2,x3,x4,x5,x6)) ==> inj-event(beginAfull(x1,x2,x3,x4,x5,x6)) is true."
+  ],
+  "embedded_expectpv": [
+    "not attacker_bitstring(secretANa[]) is true.",
+    "not attacker_bitstring(secretANb[]) is true.",
+    "not attacker_bitstring(secretBNa[]) is false.",
+    "not attacker_bitstring(secretBNb[]) is false.",
+    "inj-event(endBparam(x,y)) ==> inj-event(beginBparam(x,y)) is false.",
+    "(even event(endBparam(x,y)) ==> event(beginBparam(x,y)) is false.)",
+    "inj-event(endBfull(x1,x2,x3,x4,x5,x6)) ==> inj-event(beginBfull(x1,x2,x3,x4,x5,x6)) is false.",
+    "(even event(endBfull(x1,x2,x3,x4,x5,x6)) ==> event(beginBfull(x1,x2,x3,x4,x5,x6)) is false.)",
+    "inj-event(endAparam(x,y)) ==> inj-event(beginAparam(x,y)) is true.",
+    "inj-event(endAfull(x1,x2,x3,x4,x5,x6)) ==> inj-event(beginAfull(x1,x2,x3,x4,x5,x6)) is true."
+  ],
+  "matches_expectpv": true
+}

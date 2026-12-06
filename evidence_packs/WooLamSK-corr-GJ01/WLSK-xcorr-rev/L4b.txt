@@ -1,0 +1,22 @@
+## Normalized verdict table (L3)
+
+| # | query | kind | verdict | note |
+|---|---|---|---|---|
+| 1 | endBparam==>beginBparam | inj-correspondence | **false** | 弱化：非注入式也不成立 |
+| 2 | endBfull==>beginBfull | inj-correspondence | **false** | 弱化：非注入式也不成立 |
+
+
+## Document-derived structural scaffold (L4)
+
+Mechanically extracted from the document's message-flow section.
+
+- step 1 | A → B: A. | checks: (no check annotated)
+  detail: The initiator announces its identity to the responder.
+- step 2 | B → A: N. | checks: N is freshly generated for this session.
+  detail: The responder generates a fresh random nonce N and returns it as a challenge.
+- step 3 | A → B: {tag3, B, N} encrypted with K_AS. | checks: the encrypted content binds the responder's identity (the correction).
+  detail: The initiator encrypts the tag, the intended responder's identity B, and the challenge nonce under the key it shares with the server.
+- step 4 | B → S: (A, B, X) in plaintext, where X is the ciphertext received in step 3. | checks: B transmits the ciphertext X unmodified and states its own identity explicitly.
+  detail: The responder sends the claimed initiator identity, its own identity, and the unmodified ciphertext to the server.
+- step 5 | S → B: {tag5, A, N} encrypted with K_BS. | checks: (no check annotated)
+  detail: The server looks up both participants' keys, decrypts X under K_AS, requires the content to be exactly (tag3, B, N) with the responder identity stated in step 4, extracts the nonce, and replies with t

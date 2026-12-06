@@ -1,0 +1,25 @@
+## Normalized verdict table (L3)
+
+| # | query | kind | verdict | note |
+|---|---|---|---|---|
+| 1 | endBparam==>beginBparam | inj-correspondence | **true** |  |
+| 2 | endBfull==>beginBfull | inj-correspondence | **true** |  |
+
+## Structured attack trace (L4)
+
+No attack trace: all queries proved.
+
+## Document-derived structural scaffold (L4)
+
+Mechanically extracted from the document's message-flow section.
+
+- step 1 | A → B: A. | checks: (no check annotated)
+  detail: The initiator announces its identity to the responder.
+- step 2 | B → A: N. | checks: N is freshly generated for this session.
+  detail: The responder generates a fresh random nonce N and returns it as a challenge.
+- step 3 | A → B: {N} signed with A's signing key. | checks: none beyond freshness — the signed content is exactly the nonce N alone.
+  detail: The initiator signs the challenge nonce and returns the signature.
+- step 4 | B → S: A. | checks: (no check annotated)
+  detail: The responder asks the server for A's public-key certificate.
+- step 5 | S → B: (A, {A, pkA} signed by S). | checks: B verifies the server's signature and that the identity inside the certificate equals the A from step 1; B then uses the certified key pkA to verify A's signature on N from step 3, accepting the run only if the verified content equals the N it generated in step 2.
+  detail: The server replies with A's identity and a signed certificate binding A to its public verification key.

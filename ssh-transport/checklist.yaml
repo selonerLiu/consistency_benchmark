@@ -1,0 +1,91 @@
+# Behavior checklist — SSH v2 transport layer protocol (simplified)
+# Benchmark artifact. Hidden from the Generator; used by L3 adjudication and the
+# structural-coverage metric. Every entry carries a provenance pointer.
+
+protocol:
+  id: ssh-transport
+  name: SSH v2 transport layer protocol, simplified rendering
+  variant: RFC 4253, without algorithm negotiation / re-exchange / MAC sequence numbers
+  reference_model: ssh-transport.pv   # ProVerif 2.05 distribution, examples/pitype/secr-auth/
+  provenance: "document.md §1"
+
+roles:
+  - id: client
+    principals: [C]
+    notes: knows the genuine server's verification key in advance; unbounded concurrent sessions
+    provenance: "document.md §2"
+  - id: server
+    principals: [S]
+    notes: holds a long-term signature key pair; verification key publicly known
+    provenance: "document.md §2"
+
+channel_assumptions:
+  - id: ch1
+    statement: all traffic on a public Dolev-Yao channel; no trusted third party
+    provenance: "document.md §3"
+  - id: ch2
+    statement: the server's long-term signature key is unknown to the attacker
+    provenance: "document.md §3"
+  - id: ch3
+    statement: idealized primitives — perfect (non-malleable) symmetric encryption, ideal MAC/hash, ideal Diffie-Hellman
+    provenance: "document.md §3"
+  - id: ch4
+    statement: simplifications — fixed algorithms (no negotiation), no re-exchange, MAC sequence numbers ignored, transport layer only
+    provenance: "document.md §1"
+
+message_sequence:
+  - step: 1
+    from: client
+    to: server
+    content: (KEXDH_INIT tag, Diffie-Hellman public value g^x)
+    checks: [cp_fresh_x]
+    provenance: "document.md §4 msg 1"
+  - step: 2
+    from: server
+    to: client
+    content: (KEXDH_REPLY tag, pkS, g^y, signature over exchange hash H = hash(pkS, g^x, g^y, K))
+    checks: [cp_fresh_y, cp_verify_exchange_signature]
+    provenance: "document.md §4 msg 2"
+  - step: 3
+    from: both
+    to: both
+    content: ongoing channel traffic — each payload sent as (encryption under the directional key, MAC under the directional MAC key)
+    checks: [cp_derive_keys, cp_verify_mac]
+    provenance: "document.md §4 msg 3"
+
+crypto_checkpoints:
+  - id: cp_fresh_x
+    kind: freshness
+    actor: client
+    statement: exponent x is freshly generated per session
+    provenance: "document.md §4 msg 1 (check)"
+  - id: cp_fresh_y
+    kind: freshness
+    actor: server
+    statement: exponent y is freshly generated per session
+    provenance: "document.md §4 msg 2 (check)"
+  - id: cp_verify_exchange_signature
+    kind: signature_verification
+    actor: client
+    statement: client recomputes K and H and verifies the server's signature against the expected genuine server key
+    provenance: "document.md §4 msg 2 (check)"
+  - id: cp_derive_keys
+    kind: key_derivation
+    actor: both
+    statement: both sides derive four directional keys (encryption + MAC, each direction) from (K, H) via the hash function
+    provenance: "document.md §4 msg 3"
+  - id: cp_verify_mac
+    kind: mac_verification
+    actor: both
+    statement: every received ciphertext/MAC pair is verified before the payload is released
+    provenance: "document.md §4 msg 3 (check)"
+
+claimed_properties:
+  - id: P1
+    kind: secrecy
+    statement: client application payloads remain secret when connected to the genuine server (tested via a client-side secret payload)
+    expected_verdict: true
+    maps_to_queries: [attacker(secretC)]
+    provenance: "document.md §5 P1"
+
+known_attacks: []

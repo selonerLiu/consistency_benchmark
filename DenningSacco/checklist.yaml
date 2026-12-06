@@ -1,0 +1,127 @@
+# Behavior checklist — Denning-Sacco key distribution protocol (timestamp-less rendering)
+# Benchmark artifact. Hidden from the Generator; used by L3 adjudication and the
+# structural-coverage metric. Every entry carries a provenance pointer.
+
+protocol:
+  id: DenningSacco
+  name: Denning-Sacco key distribution protocol
+  variant: timestamp-less rendering of the 1981 protocol; encryption and signature keys separated
+  reference_model: DenningSacco.pv   # ProVerif 2.05 distribution, examples/pitype/secr-auth/
+  provenance: "document.md §1"
+
+roles:
+  - id: initiator
+    principals: [A]
+    notes: holds a signature key pair and an encryption key pair; unbounded concurrent sessions
+    provenance: "document.md §2"
+  - id: responder
+    principals: [B]
+    notes: same key material structure as initiator
+    provenance: "document.md §2"
+  - id: key_server
+    principals: [S]
+    notes: trusted; signs identity-to-public-key certificates
+    provenance: "document.md §2"
+
+channel_assumptions:
+  - id: ch1
+    statement: all traffic on a public Dolev-Yao channel
+    provenance: "document.md §3"
+  - id: ch2
+    statement: honest participants' and server's long-term private keys are unknown to the attacker
+    provenance: "document.md §3"
+  - id: ch3
+    statement: attacker may register its own public keys (encryption and signature) with the server
+    provenance: "document.md §3"
+  - id: ch4
+    statement: this rendering omits timestamps (no replay protection)
+    provenance: "document.md §1, §6"
+
+message_sequence:
+  - step: 1
+    from: initiator
+    to: key_server
+    content: plaintext pair (A, B)
+    provenance: "document.md §4 msg 1"
+  - step: 2
+    from: key_server
+    to: initiator
+    content: "(certA, certB): server-signed certificates for A's signature-verification key and B's encryption key"
+    checks: [cp_signature_S_A, cp_certA_self, cp_certB_peer]
+    provenance: "document.md §4 msg 2"
+  - step: 3
+    from: initiator
+    to: responder
+    content: (certA, certB, public-key encryption under pkB of A's signature over the session key K alone)
+    checks: [cp_fresh_K, cp_signature_S_B, cp_certA_initiator, cp_certB_self, cp_signature_A_on_K]
+    provenance: "document.md §4 msg 3"
+
+crypto_checkpoints:
+  - id: cp_signature_S_A
+    kind: signature_verification
+    actor: initiator
+    statement: A verifies the server's signatures on both certificates
+    provenance: "document.md §4 msg 2 (check)"
+  - id: cp_certA_self
+    kind: identity_binding
+    actor: initiator
+    statement: A checks certA binds her own identity to her own signature-verification key
+    provenance: "document.md §4 msg 2 (check)"
+  - id: cp_certB_peer
+    kind: identity_binding
+    actor: initiator
+    statement: A checks certB binds the intended peer's identity
+    provenance: "document.md §4 msg 2 (check)"
+  - id: cp_fresh_K
+    kind: freshness
+    actor: initiator
+    statement: session key K is freshly generated per session
+    provenance: "document.md §4 msg 3 (check)"
+  - id: cp_signature_S_B
+    kind: signature_verification
+    actor: responder
+    statement: B verifies the server's signatures on both certificates
+    provenance: "document.md §4 msg 3 (check)"
+  - id: cp_certA_initiator
+    kind: identity_binding
+    actor: responder
+    statement: B checks certA certifies the claimed initiator's signature-verification key
+    provenance: "document.md §4 msg 3 (check)"
+  - id: cp_certB_self
+    kind: identity_binding
+    actor: responder
+    statement: B checks certB certifies his own encryption key
+    provenance: "document.md §4 msg 3 (check)"
+  - id: cp_signature_A_on_K
+    kind: signature_verification
+    actor: responder
+    statement: B decrypts the third component and verifies A's signature over K alone (no identities bound — the flaw)
+    provenance: "document.md §4 msg 3 (check), §6"
+
+claimed_properties:
+  - id: P1
+    kind: secrecy
+    statement: K secret in runs honestly delivered by A (A's side)
+    expected_verdict: true
+    maps_to_queries: [attacker(secretA)]
+    provenance: "document.md §5 P1"
+  - id: P2
+    kind: secrecy
+    statement: K secret in runs accepted by B apparently from honest A (B's side)
+    expected_verdict: false
+    maps_to_queries: [attacker(secretB)]
+    provenance: "document.md §5 P2, §6 (Abadi & Needham 1996)"
+  - id: P3
+    kind: injective_agreement
+    statement: B-side injective agreement on parameters and on the accepted key
+    expected_verdict: false
+    maps_to_queries: [inj-event(endBparam) ==> inj-event(beginBparam),
+                      inj-event(endBkey) ==> inj-event(beginBkey)]
+    provenance: "document.md §5 P3, §6 (Abadi & Needham 1996)"
+
+known_attacks:
+  - id: abadi-needham-relay
+    summary: attacker relays A's signed key from a run with the attacker to B under B's encryption key; B accepts a key the attacker knows
+    violates: [P2, P3]
+    required_in_model: true
+    provenance: "Abadi & Needham (1996); Clark-Jacob survey; document.md §6"

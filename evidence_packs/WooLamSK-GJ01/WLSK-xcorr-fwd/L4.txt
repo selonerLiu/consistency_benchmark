@@ -1,0 +1,25 @@
+## Normalized verdict table (L3)
+
+| # | query | kind | verdict | note |
+|---|---|---|---|---|
+| 1 | endBparam==>beginBparam | inj-correspondence | **true** |  |
+| 2 | endBfull==>beginBfull | inj-correspondence | **true** |  |
+
+## Structured attack trace (L4)
+
+No attack trace: all queries proved.
+
+## Document-derived structural scaffold (L4)
+
+Mechanically extracted from the document's message-flow section.
+
+- step 1 | A → B: A. | checks: (no check annotated)
+  detail: The initiator announces its identity to the responder.
+- step 2 | B → A: N. | checks: N is freshly generated for this session.
+  detail: The responder generates a fresh random nonce N and returns it as a challenge.
+- step 3 | A → B: {tag3, N} encrypted with K_AS. | checks: (no check annotated)
+  detail: The initiator encrypts the message-type tag and the challenge nonce under the key it shares with the server.
+- step 4 | B → S: {tag4, A, X} encrypted with K_BS, where X is the ciphertext received in step 3. | checks: B transmits the ciphertext X unmodified.
+  detail: The responder wraps the tag, the claimed initiator identity, and the initiator's ciphertext under its own server key and sends it to the server.
+- step 5 | S → B: {tag5, N} encrypted with K_BS. | checks: (no check annotated)
+  detail: The server decrypts the outer ciphertext with K_BS, reads the initiator identity A, looks up K_AS, decrypts the inner ciphertext with K_AS, extracts the nonce, and re-encrypts the tag5 tag together wi

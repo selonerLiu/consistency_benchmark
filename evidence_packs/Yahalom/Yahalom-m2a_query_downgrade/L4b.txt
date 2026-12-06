@@ -1,0 +1,24 @@
+## Normalized verdict table (L3)
+
+| # | query | kind | verdict | note |
+|---|---|---|---|---|
+| 1 | secretA | secrecy | **true** |  |
+| 2 | secretB | secrecy | **true** |  |
+| 3 | endAparam==>beginAparam | correspondence(non-inj) | **true** |  |
+| 4 | endAkey==>beginAkey | correspondence(non-inj) | **false** |  |
+| 5 | endBparam==>beginBparam | correspondence(non-inj) | **true** |  |
+| 6 | endBkey==>beginBkey | correspondence(non-inj) | **true** |  |
+
+
+## Document-derived structural scaffold (L4)
+
+Mechanically extracted from the document's message-flow section.
+
+- step 1 | A → B: (A, Na). | checks: Na is freshly generated for this session.
+  detail: A announces her identity together with a fresh nonce Na.
+- step 2 | B → S: (B, {A, Na, Nb} encrypted with K_BS). | checks: Nb is freshly generated for this session.
+  detail: B generates a fresh nonce Nb and sends his identity together with an encrypted package binding A's identity and both nonces to the server.
+- step 3 | S → A: ({B, K, Na, Nb} encrypted with K_AS, {A, K} encrypted with K_BS). | checks: (no check annotated)
+  detail: The server looks up both keys, decrypts B's package, extracts the identities and both nonces, generates a fresh session key K, and replies with two parts: the first, for A, binds B's identity, K, and 
+- step 4 | A → B: ({A, K} encrypted with K_BS, {Nb} encrypted with K). | checks: (no check annotated)
+  detail: A forwards B's ticket unmodified, together with B's nonce Nb encrypted under the new session key as a key-confirmation. *Checks at B: B decrypts the ticket with K_BS, requires it to contain the identi

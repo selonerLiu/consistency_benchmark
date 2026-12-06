@@ -1,0 +1,103 @@
+schema_version: 1
+rules:
+- R1 drop provenance block
+- R2 drop section 6 Known Analysis
+- R3 curated sentence neutralization
+per_protocol:
+  DenningSacco:
+    operations:
+    - R1 删除出处引用块 (5 行)
+    - 'R2 删除 ## 6. Known Analysis 整节'
+    leak_gate: pass
+  DenningSacco-corr:
+    operations:
+    - R1 删除出处引用块 (5 行)
+    - 'R2 删除 ## 6. Known Analysis 整节'
+    - 'R3 中和: # Denning–Sacco Key Distribution Protocol, Corrected (timest...'
+    - 'R3 中和: This is the corrected version of the timestamp-less Denning–...'
+    - 'R3 中和: , so that a signed key produced in one session cannot be re-...'
+    - 'R3 中和: Timestamps remain omitted, which matters for replay resistan...'
+    - 'R3 中和: The corrected protocol is designed so that...'
+    leak_gate: pass
+  NeedhamSchroederPK:
+    operations:
+    - R1 删除出处引用块 (5 行)
+    - 'R2 删除 ## 6. Known Analysis 整节'
+    leak_gate: pass
+  NeedhamSchroederPK-corr:
+    operations:
+    - R1 删除出处引用块 (5 行)
+    - 'R2 删除 ## 6. Known Analysis 整节'
+    - 'R3 中和: # Needham–Schroeder Public-Key Protocol, Lowe''s Correction (...'
+    - 'R3 中和: This is Gavin Lowe''s 1995/1996 correction of the Needham–Sch...'
+    - 'R3 中和: the responder''s identity is included inside the encrypted me...'
+    - 'R3 中和: The corrected protocol is designed so that...'
+    leak_gate: pass
+  NeedhamSchroederSK:
+    operations:
+    - R1 删除出处引用块 (5 行)
+    - 'R2 删除 ## 6. Known Analysis 整节'
+    leak_gate: pass
+  NeedhamSchroederSK-comp:
+    operations:
+    - R1 删除出处引用块 (5 行)
+    - 'R2 删除 ## 6. Known Analysis 整节'
+    leak_gate: pass
+  OtwayRees:
+    operations:
+    - R1 删除出处引用块 (5 行)
+    - 'R2 删除 ## 6. Known Analysis 整节'
+    leak_gate: pass
+  OtwayRees-Paulson-err:
+    operations:
+    - R1 删除出处引用块 (7 行)
+    - 'R2 删除 ## 6. Known Analysis 整节'
+    - 'R3 中和: # Otway–Rees Key Distribution Protocol, Flawed Variant Quote...'
+    - 'R3 中和: This document describes the flawed rendering of the Otway–Re...'
+    - 'R3 中和:  These deviations destroy the protocol''s security....'
+    - 'R3 中和: but — this is the flaw — B''s encrypted part contains...'
+    leak_gate: pass
+  Skeme:
+    operations:
+    - R1 删除出处引用块 (5 行)
+    - 'R2 删除 ## 6. Known Analysis 整节'
+    leak_gate: pass
+  WooLamPK:
+    operations:
+    - R1 删除出处引用块 (5 行)
+    - 'R2 删除 ## 6. Known Analysis 整节'
+    leak_gate: pass
+  WooLamPK-corr:
+    operations:
+    - R1 删除出处引用块 (5 行)
+    - 'R2 删除 ## 6. Known Analysis 整节'
+    - 'R3 中和: # Woo–Lam Public-Key Authentication Protocol, Corrected — Pr...'
+    - 'R3 中和: This is the corrected version of the Woo–Lam public-key one-...'
+    - 'R3 中和: , so that a signature produced in one session cannot be rela...'
+    - 'R3 中和: The corrected protocol is designed so that...'
+    - 'R3 中和:  (the correction)....'
+    leak_gate: pass
+  WooLamSK-GJ01:
+    operations:
+    - R1 删除出处引用块 (5 行)
+    - 'R2 删除 ## 6. Known Analysis 整节'
+    leak_gate: pass
+  WooLamSK-corr-GJ01:
+    operations:
+    - R1 删除出处引用块 (5 行)
+    - 'R2 删除 ## 6. Known Analysis 整节'
+    - 'R3 中和: # Woo–Lam Shared-Key Authentication Protocol, Corrected (Gor...'
+    - 'R3 中和: This is the corrected version of the tagged Woo–Lam shared-k...'
+    - 'R3 中和: The corrected protocol is designed so that...'
+    - 'R3 中和:  (the correction)....'
+    leak_gate: pass
+  Yahalom:
+    operations:
+    - R1 删除出处引用块 (5 行)
+    - 'R2 删除 ## 6. Known Analysis 整节'
+    leak_gate: pass
+  ssh-transport:
+    operations:
+    - R1 删除出处引用块 (5 行)
+    - 'R2 删除 ## 6. Known Analysis 整节'
+    leak_gate: pass

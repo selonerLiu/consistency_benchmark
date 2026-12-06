@@ -1,0 +1,67 @@
+## Normalized verdict table (L3)
+
+| # | query | kind | verdict | note |
+|---|---|---|---|---|
+| 1 | secretANa | secrecy | **true** |  |
+| 2 | secretANb | secrecy | **true** |  |
+| 3 | secretBNa | secrecy | **false** |  |
+| 4 | secretBNb | secrecy | **false** |  |
+| 5 | endBparam==>beginBparam | inj-correspondence | **false** | 弱化：非注入式也不成立 |
+| 6 | endBfull==>beginBfull | inj-correspondence | **false** | 弱化：非注入式也不成立 |
+| 7 | endAparam==>beginAparam | inj-correspondence | **true** |  |
+| 8 | endAfull==>beginAfull | inj-correspondence | **true** |  |
+
+## Structured attack trace (L4)
+
+### Message-level steps (in execution order)
+ 1. fresh skA (skey) created at {1}
+ 2. SEND on c: `pk(skA_3)`  [at {3} → model statement: `out(c, pkA)`]
+ 3. fresh skB (skey) created at {5}
+ 4. SEND on c: `pk(skB_3)`  [at {7} → model statement: `out(c, pkB)`]
+ 5. fresh skS (sskey) created at {9}
+ 6. SEND on c: `spk(skS_2)`  [at {11} → model statement: `out(c, pkS)`]
+ 7. RECV on c: `(A,a_3)`  [at {15} → model statement: `in(c, (xA: host,hostX: host))`]
+ 8. SEND on c: `A, ~M_4 = a_3`  [at {20} → model statement: `out(c, (xA,hostX))`]
+ 9. RECV on c: `B`  [at {37} → model statement: `in(c, xB: host)`]
+10. RECV on c: `(a_6,A)`  [at {59} → model statement: `in(c, (a: host,b: host))`]
+11. SEND on c: `sign((pk(skA_3),A),skS_2)`  [at {60} → model statement: `out(c, sign((sb,b),skS_1))`]
+12. RECV on c: `(a_8,a_3)`  [at {59} → model statement: `in(c, (a: host,b: host))`]
+13. RECV on c: `(a_3,pk(a_10))`  [at {63} → model statement: `in(c, (h: host,k: pkey))`]
+14. SEND on c: `sign((pk(a_10),a_3),skS_2)`  [at {60} → model statement: `out(c, sign((sb,b),skS_1))`]
+15. RECV on c: `sign((pk(a_10),a_3),skS_2)`  [at {21} → model statement: `in(c, ms: bitstring)`]
+16. fresh Na (nonce) created at {23}
+17. SEND on c: `encrypt((Na_2,A),pk(a_10))`  [at {24} → model statement: `out(c, encrypt((Na,xA),pkX))`]
+18. RECV on c: `encrypt((Na_2,A),pk(skB_3))`  [at {41} → model statement: `in(c, m_1: bitstring)`]
+19. SEND on c: `B, ~M_9 = A`  [at {44} → model statement: `out(c, (xB,hostY))`]
+20. RECV on c: `sign((pk(skA_3),A),skS_2)`  [at {45} → model statement: `in(c, ms_1: bitstring)`]
+21. fresh Nb (nonce) created at {47}
+22. SEND on c: `encrypt((Nb_2,Na_2),pk(skA_3))`  [at {49} → model statement: `out(c, encrypt((Nb,NY),pkY))`]
+23. RECV on c: `encrypt((Nb_2,Na_2),pk(skA_3))`  [at {25} → model statement: `in(c, m: bitstring)`]
+24. SEND on c: `encrypt(nonce_to_bitstring(Nb_2),pk(a_10))`  [at {28} → model statement: `out(c, encrypt(nonce_to_bitstring(NX2),pkX))`]
+25. RECV on c: `encrypt(nonce_to_bitstring(Nb_2),pk(skB_3))`  [at {50} → model statement: `in(c, m3: bitstring)`]
+26. SEND on c: `sencrypt(secretBNa,Na_2)`  [at {55} → model statement: `out(c, sencrypt(secretBNa,NY))`]
+27. SEND on c: `sencrypt(secretBNb,Nb_2)`  [at {56} → model statement: `out(c, sencrypt(secretBNb,Nb))`]
+28. **ATTACKER OBTAINS the secret `secretBNa`**
+
+### Derivation summary
+- derivation length: 29 steps
+- functions used: 1-proj-nonce-host-tuple, 1-proj-nonce_to_bitstring, decrypt, encrypt, host-host-tuple, host-pkey-tuple, nonce_to_bitstring, pk, sdecrypt
+- goal reached at step(s): [29]
+
+## Document-derived structural scaffold (L4)
+
+Mechanically extracted from the document's message-flow section.
+
+- step 1 | A → S: (A, B). | checks: (no check annotated)
+  detail: A asks the server for B's public-key certificate.
+- step 2 | S → A: {pkB, B} signed by S. | checks: A verifies the server's signature and that the identity inside equals B before proceeding.
+  detail: The server replies with a signed certificate binding B to its public key.
+- step 3 | A → B: {Na, A} encrypted with pkB. | checks: Na is freshly generated for this session.
+  detail: A generates a fresh random nonce Na and sends it, together with her identity, encrypted under B's public key.
+- step 4 | B → S: (B, A). | checks: (no check annotated)
+  detail: B asks the server for A's public-key certificate.
+- step 5 | S → B: {pkA, A} signed by S. | checks: B verifies the server's signature and that the identity inside equals A.
+- step 6 | B → A: {Na, Nb} encrypted with pkA. | checks: Nb is freshly generated; A, on receipt, verifies that the first component equals the Na she sent in step 3.
+  detail: B decrypts message 3 with his private key, recovers Na and the sender identity, generates a fresh random nonce Nb, and replies with the pair (Na, Nb) encrypted under A's public key.
+- step 7 | A → B: {Nb} encrypted with pkB. | checks: B verifies that the returned value equals the Nb he generated in step 6 before accepting the session.
+  detail: A returns Nb encrypted under B's public key.

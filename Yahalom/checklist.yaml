@@ -1,0 +1,127 @@
+# Behavior checklist — Yahalom key distribution protocol (BAN version)
+# Benchmark artifact. Hidden from the Generator; used by L3 adjudication and the
+# structural-coverage metric. Every entry carries a provenance pointer.
+
+protocol:
+  id: Yahalom
+  name: Yahalom key distribution protocol, BAN version
+  variant: Burrows, Abadi & Needham SRC039 rendering
+  reference_model: Yahalom.pv   # ProVerif 2.05 distribution, examples/pitype/secr-auth/
+  provenance: "document.md §1"
+
+roles:
+  - id: initiator
+    principals: [A]
+    notes: shares K_AS with the server; unbounded concurrent sessions
+    provenance: "document.md §2"
+  - id: responder
+    principals: [B]
+    notes: shares K_BS with the server
+    provenance: "document.md §2"
+  - id: key_server
+    principals: [S]
+    notes: trusted; holds an identity-to-key table; generates session keys
+    provenance: "document.md §2"
+
+channel_assumptions:
+  - id: ch1
+    statement: all traffic on a public Dolev-Yao channel
+    provenance: "document.md §3"
+  - id: ch2
+    statement: long-term keys shared between honest participants and the server are unknown to the attacker
+    provenance: "document.md §3"
+  - id: ch3
+    statement: attacker may register its own keys with the server
+    provenance: "document.md §3"
+
+message_sequence:
+  - step: 1
+    from: initiator
+    to: responder
+    content: (A, Na) in plaintext
+    checks: [cp_fresh_Na]
+    provenance: "document.md §4 msg 1"
+  - step: 2
+    from: responder
+    to: key_server
+    content: B in plaintext plus symmetric encryption of (A, Na, Nb) under K_BS
+    checks: [cp_fresh_Nb]
+    provenance: "document.md §4 msg 2"
+  - step: 3
+    from: key_server
+    to: initiator
+    content: symmetric encryption of (B, K, Na, Nb) under K_AS, plus ticket = encryption of (A, K) under K_BS
+    checks: [cp_match_B_Na_Nb]
+    provenance: "document.md §4 msg 3"
+  - step: 4
+    from: initiator
+    to: responder
+    content: the ticket relayed unmodified, plus symmetric encryption of Nb under K (key confirmation)
+    checks: [cp_forward_unmodified, cp_decrypt_ticket, cp_match_Nb]
+    provenance: "document.md §4 msg 4"
+
+crypto_checkpoints:
+  - id: cp_fresh_Na
+    kind: freshness
+    actor: initiator
+    statement: nonce Na is freshly generated per session
+    provenance: "document.md §4 msg 1 (check)"
+  - id: cp_fresh_Nb
+    kind: freshness
+    actor: responder
+    statement: nonce Nb is freshly generated per session
+    provenance: "document.md §4 msg 2 (check)"
+  - id: cp_match_B_Na_Nb
+    kind: nonce_match
+    actor: initiator
+    statement: A decrypts her part of the server's reply and requires B's identity, her own Na, and the nonce Nb
+    provenance: "document.md §4 msg 3 (check)"
+  - id: cp_forward_unmodified
+    kind: ciphertext_relay
+    actor: initiator
+    statement: A relays the ticket to B unmodified
+    provenance: "document.md §4 msg 4 (check)"
+  - id: cp_decrypt_ticket
+    kind: decryption
+    actor: responder
+    statement: B decrypts the ticket with K_BS, requires the claimed initiator identity A, and extracts K
+    provenance: "document.md §4 msg 4 (check)"
+  - id: cp_match_Nb
+    kind: nonce_match
+    actor: responder
+    statement: B decrypts the key-confirmation component with K and requires his own Nb
+    provenance: "document.md §4 msg 4 (check)"
+
+claimed_properties:
+  - id: P1
+    kind: secrecy
+    statement: session key K remains secret from the attacker in honest runs (tested via both sides' session secrets)
+    expected_verdict: true
+    maps_to_queries: [attacker(secretA), attacker(secretB)]
+    provenance: "document.md §5 P1"
+  - id: P2
+    kind: injective_agreement
+    statement: A-side agreement — TRUE on parameters, FALSE on the accepted key (even non-injectively)
+    expected_verdict: mixed
+    detail:
+      - aspect: parameters
+        expected_verdict: true
+        maps_to_queries: [inj-event(endAparam) ==> inj-event(beginAparam)]
+      - aspect: key
+        expected_verdict: false
+        maps_to_queries: [inj-event(endAkey) ==> inj-event(beginAkey)]
+    provenance: "document.md §5 P2, §6"
+  - id: P3
+    kind: injective_agreement
+    statement: B-side injective agreement on parameters and on the accepted key
+    expected_verdict: true
+    maps_to_queries: [inj-event(endBparam) ==> inj-event(beginBparam),
+                      inj-event(endBkey) ==> inj-event(beginBkey)]
+    provenance: "document.md §5 P3, §6"
+
+known_attacks:
+  - id: no-key-delivery-guarantee-to-A
+    summary: A accepts immediately after sending message 4; nothing guarantees to A that B ever received it, so A-side KEY agreement fails even non-injectively (no named attack — an inherent asymmetry)
+    violates: [P2.key]
+    required_in_model: true
+    provenance: "document.md §6; verdict_snapshot.json"

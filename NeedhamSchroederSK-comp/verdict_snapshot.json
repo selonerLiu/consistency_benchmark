@@ -1,0 +1,28 @@
+{
+  "protocol_id": "NeedhamSchroederSK-comp",
+  "reference_model": "NeedhamSchroederSK-comp.pv",
+  "model_sha256": "cfdb7e913f3f89b9aa0e6830348c89fdacb9bbe135a19e147a9c8474c2d0d435",
+  "proverif_version": "Proverif 2.05. Cryptographic protocol verifier, by Bruno Blanchet, Vincent Cheval, and Marc Sylvestre",
+  "proverif_exit_code": 0,
+  "results": [
+    "not attacker_p1(secretA[!comp = @session1,!1 = v_8]) is true.",
+    "not attacker_p1(secretB[!comp = @session1,!1 = v_8]) cannot be proved.",
+    "inj-event(endAparam(@session1,x,y)) ==> inj-event(beginAparam(v_8,x,y)) is true.",
+    "inj-event(endAkey(@session1,x,y,z)) ==> inj-event(beginAkey(v_8,x,y,z)) is true.",
+    "inj-event(endBparam(@session1,x,y)) ==> inj-event(beginBparam(v_8,x,y)) cannot be proved.",
+    "(but event(endBparam(@session1,x,y)) ==> event(beginBparam(v_8,x,y)) is true.)",
+    "inj-event(endBkey(@session1,x,y,z)) ==> inj-event(beginBkey(v_8,x,y,z)) cannot be proved.",
+    "(but event(endBkey(@session1,x,y,z)) ==> event(beginBkey(v_8,x,y,z)) is true.)"
+  ],
+  "embedded_expectpv": [
+    "not attacker_p1(secretA[!comp = @session1,!1 = v_8]) is true.",
+    "not attacker_p1(secretB[!comp = @session1,!1 = v_8]) cannot be proved.",
+    "inj-event(endAparam(@session1,x,y)) ==> inj-event(beginAparam(v_8,x,y)) is true.",
+    "inj-event(endAkey(@session1,x,y,z)) ==> inj-event(beginAkey(v_8,x,y,z)) is true.",
+    "inj-event(endBparam(@session1,x,y)) ==> inj-event(beginBparam(v_8,x,y)) cannot be proved.",
+    "(but event(endBparam(@session1,x,y)) ==> event(beginBparam(v_8,x,y)) is true.)",
+    "inj-event(endBkey(@session1,x,y,z)) ==> inj-event(beginBkey(v_8,x,y,z)) cannot be proved.",
+    "(but event(endBkey(@session1,x,y,z)) ==> event(beginBkey(v_8,x,y,z)) is true.)"
+  ],
+  "matches_expectpv": true
+}

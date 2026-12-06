@@ -1,0 +1,23 @@
+## Normalized verdict table (L3)
+
+| # | query | kind | verdict | note |
+|---|---|---|---|---|
+| 1 | secretA | secrecy | **true** |  |
+| 2 | endAparam==>beginAparam | inj-correspondence | **false** | 弱化：非注入式也不成立 |
+| 3 | endAkey==>beginAkey | inj-correspondence | **false** | 弱化：非注入式也不成立 |
+| 4 | endBparam==>beginBparam | inj-correspondence | **false** | 弱化：非注入式也不成立 |
+| 5 | endBkey==>beginBkey | inj-correspondence | **false** | 弱化：非注入式也不成立 |
+
+
+## Document-derived structural scaffold (L4)
+
+Mechanically extracted from the document's message-flow section.
+
+- step 1 | A → B: (C, A, B, {Na, C, A, B} encrypted with K_AS). | checks: C and Na are freshly generated for this session.
+  detail: A generates a fresh run identifier C and a fresh nonce Na, and sends the cleartext triple together with an encrypted part binding Na, C, and both identities.
+- step 2 | B → S: (C, A, B, X, {Nb, C, A, B} encrypted with K_BS), where X is A's encrypted part from step 1. | checks: Nb is freshly generated; X is relayed unmodified.
+  detail: B appends its own fresh nonce Nb in an encrypted part that also binds C and both identities, and forwards everything to the server.
+- step 3 | S → B: (C, {Na, K} encrypted with K_AS, {Nb, K} encrypted with K_BS). | checks: (no check annotated)
+  detail: The server looks up both participants' keys, decrypts both encrypted parts, requires both to contain the same run identifier C and the same identity pair (A, B) as the cleartext, generates a fresh ses
+- step 4 | B → A: (C, Y), where Y is the part encrypted with K_AS from step 3. | checks: (no check annotated)
+  detail: B decrypts its own part, checks that the nonce inside equals its own Nb, accepts K, and forwards A's part. *Checks at B: decrypted content is exactly (Nb, K); at A: A decrypts Y with K_AS and requires

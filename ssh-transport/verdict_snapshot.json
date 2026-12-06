@@ -1,0 +1,14 @@
+{
+  "protocol_id": "ssh-transport",
+  "reference_model": "ssh-transport.pv",
+  "model_sha256": "6452aee82429520a0ca6f94e0ab9f9c0d1df742452183a3da5d542cdab36ae2d",
+  "proverif_version": "Proverif 2.05. Cryptographic protocol verifier, by Bruno Blanchet, Vincent Cheval, and Marc Sylvestre",
+  "proverif_exit_code": 0,
+  "results": [
+    "not attacker(secretC[]) is true."
+  ],
+  "embedded_expectpv": [
+    "not attacker(secretC[]) is true."
+  ],
+  "matches_expectpv": true
+}

@@ -1,0 +1,32 @@
+{
+  "protocol_id": "OtwayRees",
+  "reference_model": "OtwayRees.pv",
+  "model_sha256": "9cf9f883290d1b5ee9f7ed768d0234395cf5c7e0f6daa7e21f2d126b4145935a",
+  "proverif_version": "Proverif 2.05. Cryptographic protocol verifier, by Bruno Blanchet, Vincent Cheval, and Marc Sylvestre",
+  "proverif_exit_code": 0,
+  "results": [
+    "not attacker(secretA[]) is true.",
+    "not attacker(secretB[]) is true.",
+    "inj-event(endAparam(x,y)) ==> inj-event(beginAparam(x,y)) is false.",
+    "(even event(endAparam(x,y)) ==> event(beginAparam(x,y)) is false.)",
+    "inj-event(endAkey(x,y,z)) ==> inj-event(beginAkey(x,y,z)) is false.",
+    "(even event(endAkey(x,y,z)) ==> event(beginAkey(x,y,z)) is false.)",
+    "inj-event(endBparam(x,y)) ==> inj-event(beginBparam(x,y)) is false.",
+    "(even event(endBparam(x,y)) ==> event(beginBparam(x,y)) is false.)",
+    "inj-event(endBkey(x,y,z)) ==> inj-event(beginBkey(x,y,z)) is false.",
+    "(even event(endBkey(x,y,z)) ==> event(beginBkey(x,y,z)) is false.)"
+  ],
+  "embedded_expectpv": [
+    "not attacker(secretA[]) is true.",
+    "not attacker(secretB[]) is true.",
+    "inj-event(endAparam(x,y)) ==> inj-event(beginAparam(x,y)) is false.",
+    "(even event(endAparam(x,y)) ==> event(beginAparam(x,y)) is false.)",
+    "inj-event(endAkey(x,y,z)) ==> inj-event(beginAkey(x,y,z)) is false.",
+    "(even event(endAkey(x,y,z)) ==> event(beginAkey(x,y,z)) is false.)",
+    "inj-event(endBparam(x,y)) ==> inj-event(beginBparam(x,y)) is false.",
+    "(even event(endBparam(x,y)) ==> event(beginBparam(x,y)) is false.)",
+    "inj-event(endBkey(x,y,z)) ==> inj-event(beginBkey(x,y,z)) is false.",
+    "(even event(endBkey(x,y,z)) ==> event(beginBkey(x,y,z)) is false.)"
+  ],
+  "matches_expectpv": true
+}

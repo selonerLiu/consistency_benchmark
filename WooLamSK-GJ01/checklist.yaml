@@ -1,0 +1,111 @@
+# Behavior checklist — Woo-Lam shared-key protocol (Gordon-Jeffrey tagged variant)
+# Benchmark artifact. Hidden from the Generator; used by L3 adjudication and the
+# structural-coverage metric. Every entry carries a provenance pointer.
+
+protocol:
+  id: WooLamSK-GJ01
+  name: Woo-Lam shared-key authentication protocol, Gordon-Jeffrey tagged variant
+  variant: original (Woo & Lam 1992) with message-type tags as in Gordon & Jeffrey (2001)
+  reference_model: WooLamSK-GJ01.pv   # ProVerif 2.05 distribution, examples/pitype/secr-auth/
+  provenance: "document.md §1"
+
+roles:
+  - id: initiator
+    principals: [A]
+    notes: shares K_AS with the server; unbounded concurrent sessions
+    provenance: "document.md §2"
+  - id: responder
+    principals: [B]
+    notes: shares K_BS with the server; authenticates the initiator
+    provenance: "document.md §2"
+  - id: key_server
+    principals: [S]
+    notes: trusted; holds an identity-to-key table
+    provenance: "document.md §2"
+
+channel_assumptions:
+  - id: ch1
+    statement: all traffic on a public Dolev-Yao channel
+    provenance: "document.md §3"
+  - id: ch2
+    statement: long-term keys shared between honest participants and the server are unknown to the attacker
+    provenance: "document.md §3"
+  - id: ch3
+    statement: attacker may register its own keys with the server
+    provenance: "document.md §3"
+  - id: ch4
+    statement: every encrypted message carries a public message-type tag (tag3/tag4/tag5)
+    provenance: "document.md §1, §4"
+
+message_sequence:
+  - step: 1
+    from: initiator
+    to: responder
+    content: identity A in plaintext
+    provenance: "document.md §4 msg 1"
+  - step: 2
+    from: responder
+    to: initiator
+    content: fresh nonce N
+    checks: [cp_fresh_N]
+    provenance: "document.md §4 msg 2"
+  - step: 3
+    from: initiator
+    to: responder
+    content: symmetric encryption of (tag3, N) under K_AS
+    provenance: "document.md §4 msg 3"
+  - step: 4
+    from: responder
+    to: key_server
+    content: symmetric encryption of (tag4, A, X) under K_BS, X being the step-3 ciphertext
+    checks: [cp_forward_unmodified]
+    provenance: "document.md §4 msg 4"
+  - step: 5
+    from: key_server
+    to: responder
+    content: symmetric encryption of (tag5, N) under K_BS
+    checks: [cp_match_N]
+    provenance: "document.md §4 msg 5"
+
+crypto_checkpoints:
+  - id: cp_fresh_N
+    kind: freshness
+    actor: responder
+    statement: N is freshly generated per session
+    provenance: "document.md §4 msg 2 (check)"
+  - id: cp_forward_unmodified
+    kind: ciphertext_relay
+    actor: responder
+    statement: B relays the initiator's ciphertext X into its own encrypted message without modification
+    provenance: "document.md §4 msg 4 (check)"
+  - id: cp_server_decrypt_inner
+    kind: decryption_lookup
+    actor: key_server
+    statement: S decrypts the outer part under K_BS, looks up K_AS by the claimed identity, decrypts the inner part, extracts the nonce
+    provenance: "document.md §4 msg 5"
+  - id: cp_match_N
+    kind: nonce_match
+    actor: responder
+    statement: B decrypts the server's reply and requires exactly (tag5, N) with its own N
+    provenance: "document.md §4 msg 5 (check)"
+
+claimed_properties:
+  - id: P1
+    kind: injective_agreement
+    statement: B-side injective agreement on the identities (parameters)
+    expected_verdict: false
+    maps_to_queries: [inj-event(endBparam) ==> inj-event(beginBparam)]
+    provenance: "document.md §5 P1, §6"
+  - id: P2
+    kind: injective_agreement
+    statement: B-side injective agreement on identities and nonce (full exchange)
+    expected_verdict: false
+    maps_to_queries: [inj-event(endBfull) ==> inj-event(beginBfull)]
+    provenance: "document.md §5 P2, §6"
+
+known_attacks:
+  - id: woolamsk-reflection
+    summary: reflection/interleaving attack enabled by the absence of the responder's identity inside the encrypted messages
+    violates: [P1, P2]
+    required_in_model: true
+    provenance: "Clark-Jacob survey §Woo-Lam shared-key; document.md §6"

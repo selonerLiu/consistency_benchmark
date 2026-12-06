@@ -1,0 +1,46 @@
+## Normalized verdict table (L3)
+
+| # | query | kind | verdict | note |
+|---|---|---|---|---|
+| 1 | secretA | secrecy | **true** |  |
+| 2 | secretB | secrecy | **true** |  |
+| 3 | endAparam==>beginAparam | correspondence(non-inj) | **true** |  |
+| 4 | endAkey==>beginAkey | correspondence(non-inj) | **false** |  |
+| 5 | endBparam==>beginBparam | correspondence(non-inj) | **true** |  |
+| 6 | endBkey==>beginBkey | correspondence(non-inj) | **true** |  |
+
+## Structured attack trace (L4)
+
+### Message-level steps (in execution order)
+ 1. fresh Kas (key) created at {1}
+ 2. fresh Kbs (key) created at {2}
+ 3. RECV on c: `B`  [at {6} → model statement: `in(c, xA: host)`]
+ 4. fresh Na (nonce) created at {8}
+ 5. SEND on c: `B, ~M_1 = Na_2`  [at {9} → model statement: `out(c, (xA,Na))`]
+ 6. RECV on c: `B`  [at {21} → model statement: `in(c, xB: host)`]
+ 7. RECV on c: `Na_2`  [at {23} → model statement: `in(c, (a: host,na: nonce))`]
+ 8. fresh Nb (nonce) created at {25}
+ 9. SEND on c: `B, ~M_3 = encrypt((B,Na_2,Nb_2),Kbs_1)`  [at {26} → model statement: `out(c, (xB,encrypt((a,na,Nb),kbs)))`]
+10. RECV on c: `encrypt((B,Na_2,Nb_2),Kbs_1)`  [at {37} → model statement: `in(c, (h2: host,m_1: bitstring))`]
+11. fresh k_2 (key) created at {39}
+12. SEND on c: `encrypt((B,k_5,Na_2,Nb_2),Kbs_1), ~M_5 = encrypt((B,k_5),Kbs_1)`  [at {40} → model statement: `out(c, (encrypt((h2,k_2,n1,n2),k1),encrypt((h1,k_2),k2)))`]
+13. RECV on c: `encrypt((B,k_5,Na_2,Nb_2),Kbs_1)`  [at {10} → model statement: `in(c, (cert1: bitstring,cert2: bitstring))`]
+14. SEND on c: `a_4, ~M_7 = encrypt(Nb_2,k_5)`  [at {14} → model statement: `out(c, (cert2,encrypt(nb,k)))`]
+
+### Derivation summary
+- derivation length: 14 steps
+- functions used: 1-proj-2-tuple, 2-proj-2-tuple, 2-tuple
+- goal reached at step(s): [14]
+
+## Document-derived structural scaffold (L4)
+
+Mechanically extracted from the document's message-flow section.
+
+- step 1 | A → B: (A, Na). | checks: Na is freshly generated for this session.
+  detail: A announces her identity together with a fresh nonce Na.
+- step 2 | B → S: (B, {A, Na, Nb} encrypted with K_BS). | checks: Nb is freshly generated for this session.
+  detail: B generates a fresh nonce Nb and sends his identity together with an encrypted package binding A's identity and both nonces to the server.
+- step 3 | S → A: ({B, K, Na, Nb} encrypted with K_AS, {A, K} encrypted with K_BS). | checks: (no check annotated)
+  detail: The server looks up both keys, decrypts B's package, extracts the identities and both nonces, generates a fresh session key K, and replies with two parts: the first, for A, binds B's identity, K, and 
+- step 4 | A → B: ({A, K} encrypted with K_BS, {Nb} encrypted with K). | checks: (no check annotated)
+  detail: A forwards B's ticket unmodified, together with B's nonce Nb encrypted under the new session key as a key-confirmation. *Checks at B: B decrypts the ticket with K_BS, requires it to contain the identi

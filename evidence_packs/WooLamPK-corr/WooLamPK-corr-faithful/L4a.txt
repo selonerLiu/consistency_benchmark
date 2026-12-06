@@ -1,0 +1,10 @@
+## Normalized verdict table (L3)
+
+| # | query | kind | verdict | note |
+|---|---|---|---|---|
+| 1 | endBparam==>beginBparam | inj-correspondence | **true** |  |
+| 2 | endBfull==>beginBfull | inj-correspondence | **true** |  |
+
+## Structured attack trace (L4)
+
+No attack trace: all queries proved.

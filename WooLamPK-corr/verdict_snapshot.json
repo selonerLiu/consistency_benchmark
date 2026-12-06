@@ -1,0 +1,16 @@
+{
+  "protocol_id": "WooLamPK-corr",
+  "reference_model": "WooLamPK-corr.pv",
+  "model_sha256": "19aaf39071c977ee353ef5ea0141cdbcb0d74f2564a2b4f58dd390cd7f73705a",
+  "proverif_version": "Proverif 2.05. Cryptographic protocol verifier, by Bruno Blanchet, Vincent Cheval, and Marc Sylvestre",
+  "proverif_exit_code": 0,
+  "results": [
+    "inj-event(endBparam(x,y)) ==> inj-event(beginBparam(x,y)) is true.",
+    "inj-event(endBfull(x,y,z)) ==> inj-event(beginBfull(x,y,z)) is true."
+  ],
+  "embedded_expectpv": [
+    "inj-event(endBparam(x,y)) ==> inj-event(beginBparam(x,y)) is true.",
+    "inj-event(endBfull(x,y,z)) ==> inj-event(beginBfull(x,y,z)) is true."
+  ],
+  "matches_expectpv": true
+}

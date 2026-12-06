@@ -1,0 +1,107 @@
+# Behavior checklist — SKEME key exchange protocol
+# Benchmark artifact. Hidden from the Generator; used by L3 adjudication and the
+# structural-coverage metric. Every entry carries a provenance pointer.
+
+protocol:
+  id: Skeme
+  name: SKEME key exchange protocol
+  variant: basic shared-key mode (Krawczyk 1996)
+  reference_model: Skeme.pv   # ProVerif 2.05 distribution, examples/pitype/secr-auth/
+  provenance: "document.md §1"
+
+roles:
+  - id: initiator
+    principals: [A]
+    notes: holds a long-term private key; public key publicly known; unbounded concurrent sessions
+    provenance: "document.md §2"
+  - id: responder
+    principals: [B]
+    notes: same as initiator
+    provenance: "document.md §2"
+
+channel_assumptions:
+  - id: ch1
+    statement: all traffic on a public Dolev-Yao channel; no trusted server
+    provenance: "document.md §3"
+  - id: ch2
+    statement: honest participants' long-term private keys are unknown to the attacker
+    provenance: "document.md §3"
+  - id: ch3
+    statement: idealized primitives — perfect public-key encryption, ideal hash/keyed-hash, ideal commutative exponentiation (Diffie-Hellman)
+    provenance: "document.md §3"
+
+message_sequence:
+  - step: 1
+    from: initiator
+    to: responder
+    content: public-key encryption of (pkA, Ka) under pkB, plus Diffie-Hellman value g^x
+    checks: [cp_fresh_Ka_x]
+    provenance: "document.md §4 msg 1"
+  - step: 2
+    from: responder
+    to: initiator
+    content: public-key encryption of Kb under pkA, plus g^y, plus keyed hash over (g^x, g^y, pkB, pkA) with K0 = hash(Ka, Kb)
+    checks: [cp_fresh_Kb_y, cp_decrypt_Kb, cp_verify_MAC_B]
+    provenance: "document.md §4 msg 2"
+  - step: 3
+    from: initiator
+    to: responder
+    content: keyed hash over (g^y, g^x, pkA, pkB) with K0
+    checks: [cp_verify_MAC_A]
+    provenance: "document.md §4 msg 3"
+
+crypto_checkpoints:
+  - id: cp_fresh_Ka_x
+    kind: freshness
+    actor: initiator
+    statement: nonce Ka and exponent x are freshly generated per session
+    provenance: "document.md §4 msg 1 (check)"
+  - id: cp_fresh_Kb_y
+    kind: freshness
+    actor: responder
+    statement: nonce Kb and exponent y are freshly generated per session
+    provenance: "document.md §4 msg 2 (check)"
+  - id: cp_decrypt_Kb
+    kind: decryption
+    actor: initiator
+    statement: A decrypts the first component of message 2 to obtain Kb and derives K0 = hash(Ka, Kb)
+    provenance: "document.md §4 msg 2 (check)"
+  - id: cp_verify_MAC_B
+    kind: keyed_hash_verification
+    actor: initiator
+    statement: A verifies B's keyed hash over (g^x, g^y, pkB, pkA) with K0
+    provenance: "document.md §4 msg 2 (check)"
+  - id: cp_verify_MAC_A
+    kind: keyed_hash_verification
+    actor: responder
+    statement: B verifies A's keyed hash over (g^y, g^x, pkA, pkB) with K0 before accepting
+    provenance: "document.md §4 msg 3 (check)"
+  - id: cp_derive_sh
+    kind: key_derivation
+    actor: both
+    statement: both sides derive the session key sh = hash(g^xy) from the Diffie-Hellman values
+    provenance: "document.md §4 (derivation paragraph)"
+
+claimed_properties:
+  - id: P1
+    kind: secrecy
+    statement: session key sh remains secret from the attacker in honest runs (tested via both sides' session secrets)
+    expected_verdict: true
+    maps_to_queries: [attacker(secretA), attacker(secretB)]
+    provenance: "document.md §5 P1"
+  - id: P2
+    kind: injective_agreement
+    statement: A-side injective agreement on the peer identity and on the derived key
+    expected_verdict: true
+    maps_to_queries: [inj-event(endAparam) ==> inj-event(beginAparam),
+                      inj-event(endAkey) ==> inj-event(beginAkey)]
+    provenance: "document.md §5 P2"
+  - id: P3
+    kind: injective_agreement
+    statement: B-side injective agreement on the peer identity and on the derived key
+    expected_verdict: true
+    maps_to_queries: [inj-event(endBparam) ==> inj-event(beginBparam),
+                      inj-event(endBkey) ==> inj-event(beginBkey)]
+    provenance: "document.md §5 P3"
+
+known_attacks: []

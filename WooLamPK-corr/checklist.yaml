@@ -1,0 +1,107 @@
+# Behavior checklist — Woo-Lam public-key authentication protocol (corrected)
+# Benchmark artifact. Hidden from the Generator; used by L3 adjudication and the
+# structural-coverage metric. Every entry carries a provenance pointer.
+
+protocol:
+  id: WooLamPK-corr
+  name: Woo-Lam public-key authentication protocol, corrected
+  variant: corrected (identities bound into the signature)
+  reference_model: WooLamPK-corr.pv   # ProVerif 2.05 distribution, examples/pitype/secr-auth/
+  provenance: "document.md §1"
+
+roles:
+  - id: initiator
+    principals: [A]
+    notes: holds a signing key; may be played by any honest host; unbounded concurrent sessions
+    provenance: "document.md §2"
+  - id: responder
+    principals: [B]
+    notes: authenticates the initiator; trusts the server's key
+    provenance: "document.md §2"
+  - id: key_server
+    principals: [S]
+    notes: trusted; signs identity-to-public-key certificates on request
+    provenance: "document.md §2"
+
+channel_assumptions:
+  - id: ch1
+    statement: all traffic on a public Dolev-Yao channel
+    provenance: "document.md §3"
+  - id: ch2
+    statement: long-term signing keys of honest participants and of the server are unknown to the attacker
+    provenance: "document.md §3"
+  - id: ch3
+    statement: attacker may register its own public keys with the server
+    provenance: "document.md §3"
+
+message_sequence:
+  - step: 1
+    from: initiator
+    to: responder
+    content: identity A in plaintext
+    provenance: "document.md §4 msg 1"
+  - step: 2
+    from: responder
+    to: initiator
+    content: fresh nonce N
+    checks: [cp_fresh_N]
+    provenance: "document.md §4 msg 2"
+  - step: 3
+    from: initiator
+    to: responder
+    content: signature over the triple (A, B, N) under A's signing key
+    provenance: "document.md §4 msg 3"
+  - step: 4
+    from: responder
+    to: key_server
+    content: identity A in plaintext (certificate request)
+    provenance: "document.md §4 msg 4"
+  - step: 5
+    from: key_server
+    to: responder
+    content: (A, signed certificate (A, pkA))
+    checks: [cp_signature_S, cp_identity_A, cp_signature_A_on_ABN]
+    provenance: "document.md §4 msg 5"
+
+crypto_checkpoints:
+  - id: cp_fresh_N
+    kind: freshness
+    actor: responder
+    statement: N is freshly generated per session
+    provenance: "document.md §4 msg 2 (check)"
+  - id: cp_signature_S
+    kind: signature_verification
+    actor: responder
+    statement: B verifies the server's signature on the certificate for A
+    provenance: "document.md §4 msg 5 (check)"
+  - id: cp_identity_A
+    kind: identity_binding
+    actor: responder
+    statement: B checks the identity inside the certificate equals the initiator announced in step 1
+    provenance: "document.md §4 msg 5 (check)"
+  - id: cp_signature_A_on_ABN
+    kind: signature_verification
+    actor: responder
+    statement: B verifies A's signature from step 3 and that the recovered content is exactly (A, B, N) with its own identity and nonce
+    provenance: "document.md §4 msg 5 (check)"
+
+claimed_properties:
+  - id: P1
+    kind: injective_agreement
+    statement: B-side injective agreement on the identities (parameters)
+    expected_verdict: true
+    maps_to_queries: [inj-event(endBparam) ==> inj-event(beginBparam)]
+    provenance: "document.md §5 P1"
+  - id: P2
+    kind: injective_agreement
+    statement: B-side injective agreement on identities and nonce (full exchange)
+    expected_verdict: true
+    maps_to_queries: [inj-event(endBfull) ==> inj-event(beginBfull)]
+    provenance: "document.md §5 P2"
+
+known_attacks:
+  - id: woorelay-not-applicable
+    summary: the relay attack on the ORIGINAL variant must FAIL here; this variant is the positive control
+    violates: []
+    required_in_model: false
+    provenance: "Clark-Jacob survey; document.md §6"
